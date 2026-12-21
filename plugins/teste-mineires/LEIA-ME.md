@@ -534,3 +534,7 @@ teste-mineires/
 ## 14. Requisitos
 
 - WordPress 6.0+ · PHP 7.4+ · WooCommerce (para a trava da compra)
+
+## Histórico
+
+- **1.22.1** — Corrigido: "Imprimir selecionados" abria a lista de perguntas em vez da folha de impressão.
