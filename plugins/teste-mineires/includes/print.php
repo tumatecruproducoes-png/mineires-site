@@ -171,6 +171,39 @@ function tm_print_router() {
 }
 add_action( 'admin_init', 'tm_print_router', 5 );
 
+/**
+ * "Imprimir selecionados": endereço próprio (admin-post.php), fora da tela da fila e do menu.
+ * Assim nenhum recurso do painel que intercepta formulários ou navegação consegue desviar o clique
+ * para a lista de perguntas. A folha abre em outra aba.
+ */
+function tm_print_sheet_from_post() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sem permissão.', 'teste-mineires' ) );
+	}
+
+	check_admin_referer( 'tm_print' );
+
+	$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array();
+	$ids = array_values( array_filter( $ids ) );
+
+	if ( ! $ids ) {
+		wp_safe_redirect( tm_print_url( array( 'tm_msg' => 'vazio' ) ) );
+		exit;
+	}
+
+	$por_folha = isset( $_POST['pf'] ) ? tm_per_sheet( absint( $_POST['pf'] ) ) : tm_per_sheet();
+	$fundo     = isset( $_POST['fundo'] ) ? tm_sheet_bg( sanitize_key( wp_unslash( $_POST['fundo'] ) ) ) : tm_sheet_bg();
+	$cor       = isset( $_POST['cor'] ) ? tm_sheet_ink( sanitize_key( wp_unslash( $_POST['cor'] ) ) ) : tm_sheet_ink();
+
+	update_option( 'tm_per_sheet', $por_folha );
+	update_option( 'tm_card_bg', $fundo );
+	update_option( 'tm_card_ink', $cor );
+
+	tm_render_sheet( $ids, $por_folha, $fundo, $cor );
+	exit;
+}
+add_action( 'admin_post_tm_print_sheet', 'tm_print_sheet_from_post' );
+
 /** Botão "já imprimi" da própria folha. */
 function tm_print_mark_from_sheet() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -285,7 +318,7 @@ function tm_print_page() {
 							</option>
 						<?php endforeach; ?>
 					</select>
-					<button type="submit" name="tm_do" value="imprimir" class="button button-primary">
+					<button type="submit" name="action" value="tm_print_sheet" formaction="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" formtarget="_blank" class="button button-primary">
 						<?php esc_html_e( 'Imprimir selecionados', 'teste-mineires' ); ?>
 					</button>
 					<button type="submit" name="tm_do" value="marcar" class="button">
