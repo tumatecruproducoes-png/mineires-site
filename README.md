@@ -63,3 +63,11 @@ Release sozinho. O WordPress consulta o GitHub a cada ~6 h e instala a atualiza�
 
 Atualização automática significa que um erro publicado vai para o site sozinho. Teste antes de publicar e, se
 algo der errado, publique a versão seguinte com a correção (ou desligue a automática enquanto isso).
+
+
+## Publicação automática
+A cada envio para a `main` que mexa em `plugins/` ou `themes/`, o workflow *Publicar automaticamente*
+(`.github/workflows/auto-release.yml`) cria a Release de toda pasta cuja `Version:` ainda não tem tag.
+**Para lançar: aumente o `Version:` e envie.** Antes de publicar ele roda `php -l` em tudo; se houver
+erro de sintaxe, nada é publicado. Sem aumentar a versão, nada sai (o site só compara o número).
+O botão manual *Publicar versão* continua existindo.

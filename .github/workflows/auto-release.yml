@@ -1,0 +1,53 @@
+# Publica sozinho: a cada envio para a main, qualquer pasta cuja versão (cabeçalho) ainda não tem
+# Release ganha tag "pasta-vX.Y.Z" + .zip. Para lançar versão nova basta aumentar o Version: e enviar.
+# Antes de publicar roda php -l: se houver erro de sintaxe, NADA é publicado (não vai para o site).
+name: Publicar automaticamente
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'themes/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checar sintaxe PHP de tudo
+        run: |
+          erro=0
+          while IFS= read -r f; do
+            php -l "$f" >/dev/null || { echo "ERRO de sintaxe em $f"; erro=1; }
+          done < <(find plugins themes -name '*.php')
+          exit $erro
+
+      - name: Publicar o que tem versão nova
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for DIR in plugins/* themes/*; do
+            [ -d "$DIR" ] || continue
+            PACOTE=$(basename "$DIR")
+            if [ -f "$DIR/$PACOTE.php" ]; then ARQ="$DIR/$PACOTE.php"; else ARQ="$DIR/style.css"; fi
+            [ -f "$ARQ" ] || continue
+            VERSAO=$(grep -m1 -iE '^[ */#]*Version:' "$ARQ" | sed -E 's/.*Version:[[:space:]]*//; s/[[:space:]\r]*$//')
+            [ -n "$VERSAO" ] || continue
+            TAG="$PACOTE-v$VERSAO"
+            if gh release view "$TAG" >/dev/null 2>&1; then echo "já existe: $TAG"; continue; fi
+            echo "publicando $TAG"
+            mkdir -p dist build
+            rm -rf "build/$PACOTE"; cp -r "$DIR" "build/$PACOTE"
+            (cd build && zip -qr "../dist/$PACOTE-$VERSAO.zip" "$PACOTE" -x '*.git*' '*.DS_Store')
+            gh release create "$TAG" "dist/$PACOTE-$VERSAO.zip" --target "$GITHUB_SHA" \
+              --title "$PACOTE $VERSAO" --generate-notes
+          done
