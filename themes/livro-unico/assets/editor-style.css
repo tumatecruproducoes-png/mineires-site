@@ -1,0 +1,30 @@
+/* Estilo do editor, para escrever já vendo o resultado. */
+
+.editor-styles-wrapper {
+	background: #f5f8f9;
+	color: #14232a;
+	font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	font-size: 17px;
+	line-height: 1.65;
+}
+
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3,
+.editor-styles-wrapper h4 {
+	font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: -0.015em;
+	color: #14232a;
+}
+
+.editor-styles-wrapper blockquote {
+	border-left: 2px solid #2b7f9b;
+	padding-left: 1.4rem;
+	font-family: "Playfair Display", Georgia, serif;
+	font-style: italic;
+	color: #3d4f57;
+}
+
+.editor-styles-wrapper a { color: #2b7f9b; }

@@ -1,0 +1,137 @@
+# Livro Único — tema WordPress do Dicionário Mineires
+
+Tema feito para lojas de **um produto só**. A home é uma página de vendas: capa,
+preço e botão de compra saem direto do WooCommerce; abaixo vem o "sobre o autor";
+a home tem só isso — as quatro funções (vender, lote, corrigir e enviar expressão)
+vivem apenas no menu principal; o rodapé traz apenas os ícones das redes sociais do autor. Cores e tipografia seguem a capa do livro.
+
+---
+
+## 1. Instalação
+
+1. No painel do WordPress: **Aparência → Temas → Adicionar novo → Enviar tema**.
+2. Escolha o arquivo `livro-unico.zip` e clique em **Instalar agora**.
+3. Clique em **Ativar**.
+
+Ao ativar, o tema cria sozinho:
+
+- as páginas **Quero vender**, **Quero comprar em lote**, **Corrigir expressão** e **Enviar expressão**;
+- o **Menu principal** já com essas quatro páginas, aplicado no lugar certo.
+
+## 2. WooCommerce (obrigatório para vender)
+
+1. **Plugins → Adicionar novo → WooCommerce → Instalar → Ativar**.
+2. Rode o assistente (moeda BRL, endereço, formas de pagamento e frete).
+3. **Produtos → Adicionar novo**: cadastre o livro.
+   - Título = nome do livro
+   - Preço normal / preço promocional
+   - **Imagem do produto** = capa (recomendado 800 × 1200 px, proporção 2:3)
+   - **Descrição curta** = o texto que aparece na home
+   - Estoque, peso e dimensões (para calcular frete)
+4. Publique.
+
+O tema detecta o primeiro produto publicado automaticamente. Se você tiver mais de
+um produto cadastrado, escolha qual é o livro em **Personalizar → Livro Único → 1. O livro**.
+
+> A página "Loja" redireciona direto para o livro, já que só existe um produto.
+> Para desativar isso, coloque `add_filter( 'lu_redirect_shop', '__return_false' );`
+> no `functions.php` de um tema filho.
+
+## 3. Configurar o site
+
+Tudo em **Aparência → Personalizar → Livro Único**:
+
+| Seção | O que configura |
+|---|---|
+| 1. O livro | Produto, subtítulo, selo da capa, textos dos botões, dados técnicos (páginas, formato, edição), faixa de garantias |
+| 2. Sobre o autor | Foto, nome, descrição, biografia e frase de destaque |
+| 3. Redes sociais | Instagram, Facebook, YouTube, TikTok, X, LinkedIn, Spotify e site — só aparecem as preenchidas. São a única coisa que o rodapé mostra |
+| 4. Formulários e contato | E-mail que recebe as mensagens e aviso de privacidade |
+| 5. Aparência | Cor principal (azul do azulejo) |
+
+Logo do site: **Personalizar → Identidade do site → Logo**.
+
+## 4. Os formulários
+
+As quatro páginas usam formulários nativos do tema — nenhum plugin necessário.
+
+- Envio por **AJAX** (sem recarregar a página), com fallback caso o JavaScript esteja desligado.
+- Proteção contra spam: nonce, campo-armadilha (honeypot) e trava de tempo.
+- Cada envio vai por e-mail para o endereço configurado, com **Responder para** o remetente.
+- Uma cópia fica guardada no painel em **Mensagens do site** — assim nada se perde se o e-mail falhar.
+
+**Se os e-mails não chegarem**, o problema é do servidor, não do tema: instale um plugin
+de SMTP (WP Mail SMTP, FluentSMTP) e configure um remetente do seu próprio domínio.
+
+### Mudar campos, textos ou adicionar formulários
+
+Tudo está em `inc/forms.php`, na função `lu_forms()`. Também dá para alterar por
+código sem editar o tema:
+
+```php
+add_filter( 'lu_forms', function ( $forms ) {
+    $forms['lote']['fields']['cnpj'] = array(
+        'label'    => 'CNPJ',
+        'type'     => 'text',
+        'required' => false,
+    );
+    return $forms;
+} );
+```
+
+## 5. Estrutura dos arquivos
+
+```
+livro-unico/
+├── style.css                    → identidade visual + todo o CSS
+├── functions.php                → setup, assets, helpers, ícones
+├── front-page.php               → home (capa + preço + sobre o autor)
+├── header.php / footer.php      → cabeçalho e rodapé (só redes sociais)
+├── page-quero-vender.php        → templates das 4 páginas de formulário
+├── page-comprar-em-lote.php
+├── page-corrigir-expressao.php
+├── page-enviar-expressao.php
+├── page.php / index.php / single.php / 404.php / searchform.php
+├── inc/
+│   ├── customizer.php           → opções do Personalizar
+│   ├── forms.php                → formulários, envio, painel de mensagens
+│   ├── woocommerce.php          → integração com a loja
+│   └── setup-pages.php          → criação das páginas e do menu
+├── template-parts/
+│   ├── hero.php                 → capa 3D + preço + botão comprar
+│   ├── author.php               → sobre o autor
+│   └── form-page.php            → estrutura das páginas de formulário
+└── assets/
+    ├── js/theme.js              → menu, animações, envio dos formulários
+    ├── js/customizer.js         → pré-visualização ao vivo
+    └── editor-style.css         → estilo do editor
+```
+
+## 6. Personalizações comuns
+
+**O menu é hambúrguer em qualquer tela.** Botão à esquerda, logo no centro, sacola à
+direita — no celular e no computador. O menu abre numa cortina que desce do alto;
+a logo e os dois botões continuam visíveis por cima dela. Para voltar ao menu em
+linha no computador, no `style.css`: `.lu-burger` volta a `display: none`,
+`.lu-header__inner` volta a `display: flex` e o bloco da `.lu-nav` volta para dentro
+do `@media (max-width: 768px)`.
+
+**Trocar as fontes.** As fontes vêm do Google Fonts (Playfair Display + Inter), carregadas em
+`functions.php` na função `lu_assets()`. Troque a URL por outra família e ajuste as
+variáveis `--lu-serif` e `--lu-sans` no topo do `style.css`.
+
+**Mudar as cores.** A paleta sai da capa do livro: creme (`--lu-bg`), azul de azulejo
+(`--lu-blue`, `--lu-blue-deep`) e o vermelho do título (`--lu-accent`). Todas ficam no
+início do `style.css`, e o vermelho também pode ser trocado pelo Personalizar.
+
+**Manter as alterações em atualizações.** Se for editar o código, crie um
+[tema filho](https://developer.wordpress.org/themes/advanced-topics/child-themes/).
+
+## 7. Requisitos
+
+- WordPress 6.0 ou superior
+- PHP 7.4 ou superior
+- WooCommerce 6.0 ou superior (opcional, mas necessário para vender)
+
+O tema funciona sem o WooCommerce: nesse caso a home usa a capa (`assets/images/capa-livro.jpg`)
+e os textos alternativos definidos no Personalizar, sem preço nem botão de compra.
