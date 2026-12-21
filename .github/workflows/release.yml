@@ -6,6 +6,20 @@ on:
   push:
     tags:
       - '*-v[0-9]*'
+  # Pelo site: Actions > Publicar versão > Run workflow. Escolha a pasta; a versão vem do cabeçalho
+  # e a tag "pasta-vX.Y.Z" é criada sozinha.
+  workflow_dispatch:
+    inputs:
+      pacote:
+        description: 'Pasta a publicar'
+        required: true
+        type: choice
+        options:
+          - teste-mineires
+          - mineires-perguntas
+          - mineires-correios
+          - mineires-atendimento
+          - livro-unico
 
 permissions:
   contents: write
@@ -19,18 +33,25 @@ jobs:
       - name: Descobrir pacote e versão
         id: info
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          PACOTE="${TAG%-v*}"
-          VERSAO="${TAG##*-v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PACOTE="${{ inputs.pacote }}"
+            VERSAO=""
+          else
+            TAG="${GITHUB_REF_NAME}"
+            PACOTE="${TAG%-v*}"
+            VERSAO="${TAG##*-v}"
+          fi
           if [ -d "plugins/$PACOTE" ]; then DIR="plugins/$PACOTE"; ARQ="plugins/$PACOTE/$PACOTE.php"
           elif [ -d "themes/$PACOTE" ]; then DIR="themes/$PACOTE"; ARQ="themes/$PACOTE/style.css"
           else echo "Não existe plugins/$PACOTE nem themes/$PACOTE"; exit 1; fi
           # a versão do cabeçalho tem que ser a da tag, senão o WordPress ofereceria a mesma atualização para sempre
           ATUAL=$(grep -m1 -iE '^[ */#]*Version:' "$ARQ" | sed -E 's/.*Version:[[:space:]]*//; s/[[:space:]\r]*$//')
+          if [ -z "$VERSAO" ]; then VERSAO="$ATUAL"; fi
           if [ "$ATUAL" != "$VERSAO" ]; then echo "O cabeçalho diz $ATUAL, mas a tag diz $VERSAO"; exit 1; fi
           echo "pacote=$PACOTE" >> "$GITHUB_OUTPUT"
           echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "tag=$PACOTE-v$VERSAO" >> "$GITHUB_OUTPUT"
 
       - name: Montar o .zip (a pasta fica na raiz do zip)
         run: |
@@ -42,6 +63,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" "dist/${{ steps.info.outputs.pacote }}-${{ steps.info.outputs.versao }}.zip" \
+          gh release create "${{ steps.info.outputs.tag }}" --target "${GITHUB_SHA}" "dist/${{ steps.info.outputs.pacote }}-${{ steps.info.outputs.versao }}.zip" \
             --title "${{ steps.info.outputs.pacote }} ${{ steps.info.outputs.versao }}" \
             --generate-notes
