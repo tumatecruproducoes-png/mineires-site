@@ -3,7 +3,7 @@
  * Plugin Name: UAI Card — cadastro e prova
  * Plugin URI:  https://dicionariomineires.com.br
  * Description: Requerimento do UAI Card: cadastro do candidato (com foto) + prova teórica de questões sorteadas. Quem é aprovado libera a compra no WooCommerce, e o cartão preenchido com os dados dele entra numa fila de impressão em A4, no tamanho e no visual de um RG. O gabarito nunca sai do servidor.
- * Version:     1.22.3
+ * Version:     1.22.4
  * Update URI:        https://github.com/tumatecruproducoes-png/mineires-site
  * Author:      Paulo Araújo
  * License:     GPL-2.0-or-later
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 // Atualizações automáticas pelo GitHub (ver LEIA-ME do repositório).
 require_once plugin_dir_path( __FILE__ ) . 'atualizador-github.php';
 
-define( 'TM_VERSION', '1.22.3' );
+define( 'TM_VERSION', '1.22.4' );
 define( 'TM_FILE', __FILE__ );
 define( 'TM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TM_URL', plugin_dir_url( __FILE__ ) );

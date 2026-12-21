@@ -187,6 +187,10 @@ function tm_print_sheet_from_post() {
 	$ids = array_values( array_filter( $ids ) );
 
 	if ( ! $ids ) {
+		if ( wp_doing_ajax() ) {
+			wp_die( esc_html__( 'Marque pelo menos um cartão.', 'teste-mineires' ), '', array( 'response' => 400 ) );
+		}
+
 		wp_safe_redirect( tm_print_url( array( 'tm_msg' => 'vazio' ) ) );
 		exit;
 	}
@@ -203,6 +207,8 @@ function tm_print_sheet_from_post() {
 	exit;
 }
 add_action( 'admin_post_tm_print_sheet', 'tm_print_sheet_from_post' );
+// O botão da tela busca a folha por AJAX e a escreve numa aba nova (não depende de navegação).
+add_action( 'wp_ajax_tm_print_sheet', 'tm_print_sheet_from_post' );
 
 /** Botão "já imprimi" da própria folha. */
 function tm_print_mark_from_sheet() {
@@ -246,7 +252,8 @@ function tm_print_page() {
 
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Impressão dos UAI Cards', 'teste-mineires' ); ?></h1>
+		<h1><?php esc_html_e( 'Impressão dos UAI Cards', 'teste-mineires' ); ?> <small style="font-size:12px;color:#888;font-weight:400">v<?php echo esc_html( TM_VERSION ); ?></small></h1>
+		<div id="tm-print-erro" class="notice notice-error" style="display:none"><p></p></div>
 
 		<p class="description" style="max-width:70ch">
 			<?php esc_html_e( 'Marque os cartões e clique em "Imprimir selecionados". Cada usuário ocupa uma faixa da folha A4, com a frente e o verso lado a lado (90 × 60 mm cada face) e a linha de corte em volta. Aberto, o par ocupa 180 dos 210 mm da folha, sobrando 1,5 cm de cada lado. Se a sua impressora cortar as bordas, use "2 por folha", que vira os cartões de lado e deixa margem de sobra.', 'teste-mineires' ); ?>
@@ -420,6 +427,36 @@ function tm_print_page() {
 	</div>
 
 	<script>
+	// "Imprimir selecionados": busca a folha por AJAX e escreve numa aba nova. Nenhum redirecionamento,
+	// menu ou cache do site entra no meio; se algo der errado, o motivo aparece escrito na tela.
+	( function () {
+		var botao = document.querySelector( 'button[value="tm_print_sheet"]' );
+		if ( ! botao || ! window.fetch ) { return; }
+		var form = botao.form, aviso = document.getElementById( 'tm-print-erro' );
+		function erro( msg ) { aviso.style.display = 'block'; aviso.querySelector( 'p' ).textContent = msg; aviso.scrollIntoView(); }
+		botao.addEventListener( 'click', function ( ev ) {
+			ev.preventDefault();
+			aviso.style.display = 'none';
+			if ( ! form.querySelector( 'input[name="ids[]"]:checked' ) ) { erro( 'Marque pelo menos um cartão.' ); return; }
+			var aba = window.open( '', '_blank' ); // aberta já no clique, para o navegador não bloquear
+			if ( ! aba ) { erro( 'O navegador bloqueou a aba nova. Libere pop-ups para este site e tente de novo.' ); return; }
+			aba.document.write( '<p style="font-family:sans-serif">Montando a folha…</p>' );
+			var dados = new FormData( form );
+			dados.set( 'action', 'tm_print_sheet' );
+			fetch( <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>, { method: 'POST', credentials: 'same-origin', body: dados } )
+				.then( function ( r ) { return r.text().then( function ( t ) { return { r: r, t: t }; } ); } )
+				.then( function ( x ) {
+					if ( x.r.ok && x.t.indexOf( 'tmc-frame' ) !== -1 ) {
+						aba.document.open(); aba.document.write( x.t ); aba.document.close();
+					} else {
+						aba.close();
+						erro( 'O site não devolveu a folha (HTTP ' + x.r.status + ( x.r.redirected ? ', redirecionado para ' + x.r.url : '' ) + '). Resposta: ' + x.t.replace( /<[^>]*>/g, ' ' ).replace( /\s+/g, ' ' ).slice( 0, 220 ) );
+					}
+				} )
+				.catch( function ( e ) { aba.close(); erro( 'Falha ao pedir a folha: ' + e.message ); } );
+		} );
+	}() );
+
 	// Garante que a ação chega ao servidor mesmo que algum script do site desative o botão ao enviar.
 	document.querySelectorAll( 'button[name="tm_do"]' ).forEach( function ( b ) {
 		b.addEventListener( 'click', function () {
