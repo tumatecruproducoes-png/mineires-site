@@ -62,15 +62,19 @@ function tm_sheet_ink( $valor = null ) {
 function tm_sheet_url( $ids, $por_folha = null, $fundo = null, $cor = null ) {
 	$ids = implode( ',', array_map( 'absint', (array) $ids ) );
 
-	return wp_nonce_url(
+	// Não usar wp_nonce_url() aqui: ele devolve o endereço com "&amp;", e no
+	// redirecionamento o navegador perdia o "page=tm-print" e caía na lista de perguntas.
+	// Quem imprime este endereço em HTML já passa por esc_url().
+	return add_query_arg(
+		'_wpnonce',
+		wp_create_nonce( 'tm_sheet_' . $ids ),
 		tm_print_url( array(
 			'tm_sheet' => 1,
 			'ids'      => $ids,
 			'pf'       => tm_per_sheet( $por_folha ),
 			'fundo'    => tm_sheet_bg( $fundo ),
 			'cor'      => tm_sheet_ink( $cor ),
-		) ),
-		'tm_sheet_' . $ids
+		) )
 	);
 }
 
