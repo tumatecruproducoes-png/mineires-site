@@ -153,7 +153,9 @@ function tm_print_router() {
 		update_option( 'tm_card_bg', $fundo );
 		update_option( 'tm_card_ink', $cor );
 
-		wp_safe_redirect( tm_sheet_url( $ids, $por_folha, $fundo, $cor ) );
+		// Desenha a folha na própria resposta, sem redirecionar: assim nenhum cache, plugin de
+		// segurança ou reescrita de endereço do servidor consegue desviar ou cortar o link.
+		tm_render_sheet( $ids, $por_folha, $fundo, $cor );
 		exit;
 	}
 
@@ -243,6 +245,7 @@ function tm_print_page() {
 			<?php wp_nonce_field( 'tm_print' ); ?>
 			<input type="hidden" name="filtro" value="<?php echo esc_attr( $filtro ); ?>" />
 			<input type="hidden" name="busca" value="<?php echo esc_attr( $busca ); ?>" />
+			<input type="hidden" name="tm_do" id="tm-do" value="" />
 
 			<div class="tablenav top">
 				<div class="alignleft actions">
@@ -384,6 +387,12 @@ function tm_print_page() {
 	</div>
 
 	<script>
+	// Garante que a ação chega ao servidor mesmo que algum script do site desative o botão ao enviar.
+	document.querySelectorAll( 'button[name="tm_do"]' ).forEach( function ( b ) {
+		b.addEventListener( 'click', function () {
+			document.getElementById( 'tm-do' ).value = b.value;
+		} );
+	} );
 	document.getElementById( 'tm-todos' ).addEventListener( 'change', function ( e ) {
 		document.querySelectorAll( 'input[name="ids[]"]' ).forEach( function ( c ) {
 			c.checked = e.target.checked;

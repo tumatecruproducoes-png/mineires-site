@@ -537,4 +537,5 @@ teste-mineires/
 
 ## Histórico
 
+- **1.22.2** — "Imprimir selecionados" agora abre a folha direto, sem redirecionar, e envia a ação por campo escondido (à prova de cache e de scripts que desativam o botão).
 - **1.22.1** — Corrigido: "Imprimir selecionados" abria a lista de perguntas em vez da folha de impressão.
