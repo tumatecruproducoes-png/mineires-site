@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
 // Atualizações automáticas pelo GitHub (ver LEIA-ME do repositório).
 require_once get_template_directory() . '/atualizador-github.php';
 
-define( 'LU_VERSION', '1.0.0' );
+// A versão vem do próprio tema: a cada atualização o navegador baixa o CSS/JS novos.
+define( 'LU_VERSION', wp_get_theme( get_template() )->get( 'Version' ) ? wp_get_theme( get_template() )->get( 'Version' ) : '1.3.0' );
 define( 'LU_DIR', get_template_directory() );
 define( 'LU_URI', get_template_directory_uri() );
 
@@ -62,15 +63,7 @@ add_action( 'after_setup_theme', 'lu_content_width', 0 );
  * ---------------------------------------------------------------------- */
 
 function lu_assets() {
-	// Google Fonts (pode ser removido se preferir fontes locais).
-	wp_enqueue_style(
-		'lu-fonts',
-		'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap',
-		array(),
-		null
-	);
-
-	wp_enqueue_style( 'livro-unico', get_stylesheet_uri(), array( 'lu-fonts' ), LU_VERSION );
+	wp_enqueue_style( 'livro-unico', get_stylesheet_uri(), array(), LU_VERSION );
 
 	// Cor de destaque dinâmica vinda do Customizer.
 	$accent = sanitize_hex_color( lu_get_option( 'lu_accent_color', '#2b7f9b' ) );
@@ -92,6 +85,75 @@ function lu_assets() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'lu_assets' );
+
+/**
+ * Marca <html class="js"> antes de pintar (a animação de entrada só vale com JavaScript)
+ * e pré-carrega as duas fontes do tema, hospedadas aqui mesmo (nada de Google Fonts).
+ */
+function lu_head_early() {
+	echo "<script>document.documentElement.className+=' js';setTimeout(function(){document.documentElement.className+=' lu-reveal-ok';},2500);</script>\n";
+	foreach ( array( 'inter-latin-wght-normal.woff2', 'playfair-display-latin-wght-normal.woff2' ) as $file ) {
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin />' . "\n",
+			esc_url( LU_URI . '/assets/fonts/' . $file )
+		);
+	}
+}
+add_action( 'wp_head', 'lu_head_early', 1 );
+
+/**
+ * Descrição e prévia de compartilhamento (WhatsApp, Facebook...) quando nenhum
+ * plugin de SEO está cuidando disso.
+ */
+function lu_seo_meta() {
+	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' ) ) {
+		return;
+	}
+
+	$book = lu_book_data();
+
+	if ( is_singular() ) {
+		$titulo = get_the_title();
+		$desc   = has_excerpt() ? get_the_excerpt() : wp_trim_words( wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_content', get_queried_object_id() ) ) ), 30, '…' );
+		if ( is_singular( 'product' ) && $book['excerpt'] ) {
+			$desc = $book['excerpt'];
+		}
+	} else {
+		$titulo = get_bloginfo( 'name' );
+		$desc   = $book['excerpt'] ? $book['excerpt'] : get_bloginfo( 'description' );
+	}
+
+	$desc = trim( wp_strip_all_tags( (string) $desc ) );
+	if ( '' === $desc ) {
+		$desc = get_bloginfo( 'description' );
+	}
+	$desc = wp_html_excerpt( $desc, 200, '…' );
+
+	$imagem = '';
+	if ( is_singular() && has_post_thumbnail() ) {
+		$imagem = (string) get_the_post_thumbnail_url( null, 'large' );
+	}
+	if ( ! $imagem ) {
+		$imagem = (string) lu_get_option( 'lu_fallback_cover', LU_URI . '/assets/images/capa-livro.jpg' );
+	}
+
+	if ( $desc ) {
+		printf( '<meta name="description" content="%s" />' . "\n", esc_attr( $desc ) );
+	}
+	printf( '<meta property="og:locale" content="%s" />' . "\n", esc_attr( get_locale() ) );
+	printf( '<meta property="og:type" content="%s" />' . "\n", is_singular( 'product' ) ? 'product' : 'website' );
+	printf( '<meta property="og:site_name" content="%s" />' . "\n", esc_attr( get_bloginfo( 'name' ) ) );
+	printf( '<meta property="og:title" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $titulo ) ) );
+	if ( $desc ) {
+		printf( '<meta property="og:description" content="%s" />' . "\n", esc_attr( $desc ) );
+	}
+	printf( '<meta property="og:url" content="%s" />' . "\n", esc_url( is_singular() ? get_permalink() : home_url( '/' ) ) );
+	if ( $imagem ) {
+		printf( '<meta property="og:image" content="%s" />' . "\n", esc_url( $imagem ) );
+	}
+	echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
+}
+add_action( 'wp_head', 'lu_seo_meta', 5 );
 
 /* -------------------------------------------------------------------------
  * 3. Helpers
@@ -187,14 +249,14 @@ function lu_book_data() {
 	$data = array(
 		'exists'     => false,
 		'id'         => 0,
-		'title'      => lu_get_option( 'lu_fallback_title', __( 'Dicionário Mineires', 'livro-unico' ) ),
+		'title'      => lu_get_option( 'lu_fallback_title', __( 'Dicionário Mineirês', 'livro-unico' ) ),
 		'subtitle'   => lu_get_option( 'lu_book_subtitle', '' ),
 		'excerpt'    => lu_get_option( 'lu_fallback_excerpt', __( 'Configure o WooCommerce e cadastre o livro como produto para que preço, estoque e botão de compra apareçam automaticamente aqui.', 'livro-unico' ) ),
 		'price_html' => '',
 		'price'      => '',
 		'url'        => lu_has_woo() && function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '#',
 		'add_to_cart'=> '',
-		'cover'      => $fallback_cover ? '<img src="' . esc_url( $fallback_cover ) . '" alt="" loading="eager" />' : '',
+		'cover'      => $fallback_cover ? '<img src="' . esc_url( $fallback_cover ) . '" alt="" width="640" height="913" loading="eager" fetchpriority="high" decoding="async" />' : '',
 		'in_stock'   => true,
 		'on_sale'    => false,
 		'badge'      => lu_get_option( 'lu_book_badge', '' ),
@@ -203,7 +265,7 @@ function lu_book_data() {
 	$product = lu_get_book();
 
 	if ( $product ) {
-		$image = $product->get_image( 'woocommerce_single', array( 'class' => 'lu-book__img' ) );
+		$image = $product->get_image( 'woocommerce_single', array( 'class' => 'lu-book__img', 'loading' => 'eager', 'fetchpriority' => 'high' ) );
 
 		$data['exists']      = true;
 		$data['id']          = $product->get_id();

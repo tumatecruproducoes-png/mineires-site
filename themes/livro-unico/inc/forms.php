@@ -221,7 +221,15 @@ function lu_render_form( $type ) {
 		<?php wp_nonce_field( 'lu_form_' . $type, 'lu_nonce' ); ?>
 
 		<div class="lu-form__footer">
-			<p class="lu-form__note"><?php echo esc_html( lu_get_option( 'lu_privacy_note', '' ) ); ?></p>
+			<p class="lu-form__note">
+				<?php
+				echo esc_html( lu_get_option( 'lu_privacy_note', __( 'Usamos seus dados só para responder a esta mensagem.', 'livro-unico' ) ) );
+				$lu_priv = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
+				if ( $lu_priv ) {
+					echo ' <a href="' . esc_url( $lu_priv ) . '">' . esc_html__( 'Política de privacidade', 'livro-unico' ) . '</a>';
+				}
+				?>
+			</p>
 			<button type="submit" class="lu-btn">
 				<span class="lu-form__spinner" aria-hidden="true"></span>
 				<span data-lu-label><?php echo esc_html( $form['submit'] ); ?></span>
@@ -229,6 +237,50 @@ function lu_render_form( $type ) {
 		</div>
 	</form>
 	<?php
+}
+
+/**
+ * Atributos que ajudam o navegador a preencher (autocomplete, teclado certo no celular)
+ * e o exemplo escrito dentro do campo.
+ */
+function lu_field_attrs( $key, $type, $field ) {
+	$auto = array(
+		'nome'     => 'name',
+		'email'    => 'email',
+		'telefone' => 'tel',
+		'empresa'  => 'organization',
+		'cidade'   => 'address-level2',
+	);
+	$exemplo = array(
+		'telefone' => '(31) 99999-9999',
+		'cidade'   => __( 'Ex.: Belo Horizonte, MG', 'livro-unico' ),
+	);
+
+	$attrs = '';
+
+	if ( isset( $auto[ $key ] ) ) {
+		$attrs .= ' autocomplete="' . esc_attr( $auto[ $key ] ) . '"';
+	}
+	if ( 'tel' === $type ) {
+		$attrs .= ' inputmode="tel"';
+	}
+	if ( 'email' === $type ) {
+		$attrs .= ' inputmode="email" autocapitalize="off" spellcheck="false"';
+	}
+
+	$placeholder = '';
+	if ( ! empty( $field['placeholder'] ) ) {
+		$placeholder = $field['placeholder'];
+	} elseif ( ! empty( $field['hint'] ) ) {
+		$placeholder = $field['hint'];
+	} elseif ( isset( $exemplo[ $key ] ) ) {
+		$placeholder = $exemplo[ $key ];
+	}
+	if ( $placeholder ) {
+		$attrs .= ' placeholder="' . esc_attr( $placeholder ) . '"';
+	}
+
+	return $attrs;
 }
 
 /**
@@ -269,7 +321,7 @@ function lu_render_field( $key, $field ) {
 				'<textarea id="%s" name="%s" rows="5" %s></textarea>',
 				esc_attr( $id ),
 				esc_attr( $name ),
-				$required ? 'required' : ''
+				( $required ? 'required' : '' ) . ( ! empty( $field['hint'] ) ? ' placeholder="' . esc_attr( $field['hint'] ) . '"' : '' )
 			);
 			break;
 
@@ -298,11 +350,12 @@ function lu_render_field( $key, $field ) {
 				esc_attr( $id ),
 				esc_attr( $name ),
 				$required ? 'required' : '',
-				'email' === $type ? 'autocomplete="email"' : ''
+				lu_field_attrs( $key, $type, $field )
 			);
 	}
 
-	if ( ! empty( $field['hint'] ) ) {
+	// Dica curta de campo de uma linha vira exemplo dentro do campo (não desalinha a linha do formulário).
+	if ( ! empty( $field['hint'] ) && ! in_array( $type, array( 'text', 'tel', 'email', 'textarea' ), true ) ) {
 		printf( '<span class="lu-field__hint">%s</span>', esc_html( $field['hint'] ) );
 	}
 
@@ -344,6 +397,16 @@ function lu_process_submission( $post_data ) {
 	$time = isset( $post_data['lu_time'] ) ? absint( $post_data['lu_time'] ) : 0;
 	if ( $time && ( time() - $time ) < 3 ) {
 		return new WP_Error( 'lu_speed', __( 'Envio muito rápido. Confira os dados e tente novamente.', 'livro-unico' ) );
+	}
+
+	// Limite de envios por hora vindos do mesmo endereço (freia robôs que ignoram o campo escondido).
+	// Padrão: 5. Para mudar: add_filter( 'lu_rate_limit', fn() => 10 ); para desligar: retornar 0.
+	$limite = (int) apply_filters( 'lu_rate_limit', 5 );
+	$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$chave  = 'lu_rate_' . md5( $ip . '|' . $type );
+	$feitos = (int) get_transient( $chave );
+	if ( $limite > 0 && $ip && $feitos >= $limite ) {
+		return new WP_Error( 'lu_rate', __( 'Muitos envios em pouco tempo. Tente de novo mais tarde.', 'livro-unico' ) );
 	}
 
 	// Campos.
@@ -400,6 +463,11 @@ function lu_process_submission( $post_data ) {
 				implode( ', ', $missing )
 			)
 		);
+	}
+
+	// Conta este envio no limite por hora.
+	if ( $limite > 0 && $ip ) {
+		set_transient( $chave, $feitos + 1, HOUR_IN_SECONDS );
 	}
 
 	// Guarda no painel.

@@ -25,6 +25,19 @@ remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_r
 remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
 remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_upsell_display', 15 );
 
+// Loja de um produto só: o breadcrumb ("Home / Sem categoria / ...") e a linha de categoria só poluem.
+remove_action( 'woocommerce_before_main_content', 'woocommerce_breadcrumb', 20 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40 );
+
+/** Disponibilidade sem a quantidade em estoque ("50 em estoque" não ajuda quem compra). */
+function lu_availability_text( $text, $product ) {
+	if ( $product && $product->is_in_stock() && ! $product->is_on_backorder() ) {
+		return __( 'Disponível', 'livro-unico' );
+	}
+	return $text;
+}
+add_filter( 'woocommerce_get_availability_text', 'lu_availability_text', 10, 2 );
+
 function lu_woo_wrapper_start() {
 	echo '<main id="content" class="lu-wrap lu-section lu-section--tight">';
 }
@@ -97,22 +110,21 @@ add_action( 'woocommerce_single_product_summary', 'lu_product_trust', 45 );
 
 /** Textos mais diretos nos botões. */
 function lu_add_to_cart_text( $text, $product = null ) {
-	return __( 'Adicionar ao carrinho', 'livro-unico' );
+	return __( 'Comprar agora', 'livro-unico' );
 }
 add_filter( 'woocommerce_product_single_add_to_cart_text', 'lu_add_to_cart_text', 10, 2 );
 
-/** Botão extra "finalizar compra" logo após adicionar ao carrinho. */
-function lu_after_add_to_cart_button() {
-	if ( ! WC()->cart || WC()->cart->is_empty() ) {
-		return;
+/**
+ * Loja de um produto só: "Comprar agora" já leva ao pagamento (sem passar pelo carrinho).
+ * Para voltar ao comportamento normal: add_filter( 'lu_buy_now', '__return_false' );
+ */
+function lu_buy_now_redirect( $url ) {
+	if ( ! apply_filters( 'lu_buy_now', true ) || wp_doing_ajax() ) {
+		return $url;
 	}
-	printf(
-		'<a href="%s" class="lu-btn lu-btn--ghost">%s</a>',
-		esc_url( wc_get_checkout_url() ),
-		esc_html__( 'Finalizar compra', 'livro-unico' )
-	);
+	return wc_get_checkout_url();
 }
-add_action( 'woocommerce_after_add_to_cart_button', 'lu_after_add_to_cart_button' );
+add_filter( 'woocommerce_add_to_cart_redirect', 'lu_buy_now_redirect' );
 
 /* -------------------------------------------------------------------------
  * 4. Carrinho no cabeçalho

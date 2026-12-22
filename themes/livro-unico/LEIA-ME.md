@@ -1,4 +1,4 @@
-# Livro Único — tema WordPress do Dicionário Mineires
+# Livro Único — tema WordPress do Dicionário Mineirês
 
 Tema feito para lojas de **um produto só**. A home é uma página de vendas: capa,
 preço e botão de compra saem direto do WooCommerce; abaixo vem o "sobre o autor";
@@ -135,3 +135,16 @@ início do `style.css`, e o vermelho também pode ser trocado pelo Personalizar.
 
 O tema funciona sem o WooCommerce: nesse caso a home usa a capa (`assets/images/capa-livro.jpg`)
 e os textos alternativos definidos no Personalizar, sem preço nem botão de compra.
+
+## Histórico
+
+### 1.3.0
+- **Velocidade:** fontes (Inter e Playfair Display) agora ficam dentro do tema, sem Google Fonts; a capa do livro tem carregamento prioritário; `screenshot` do tema de 618 KB para 127 KB; o CSS passa a usar a versão do tema na URL (o navegador baixa o novo a cada atualização).
+- **Conteúdo sempre visível:** a animação de entrada só esconde o texto quando o JavaScript está ligado, e se o script demorar o texto aparece sozinho em 2,5 s.
+- **Celular:** capa menor no topo (título e botão "Comprar" cabem na primeira tela) e barra fixa "Comprar o livro" que aparece quando o botão do topo sai da tela.
+- **Computador:** menu horizontal no cabeçalho com o botão "Comprar o livro" à vista; o menu hambúrguer fica só no celular e no tablet.
+- **Contraste:** cinza dos textos secundários e dos campos mais escuro (passa no padrão de acessibilidade AA); letras menores que 12 px aumentadas; alvos de toque de pelo menos 44 px.
+- **Página do produto:** sem breadcrumb nem categoria; estoque aparece como "Disponível" em verde (sem a quantidade); botão "Comprar agora" leva direto ao pagamento. Para voltar ao carrinho: `add_filter( 'lu_buy_now', '__return_false' );`.
+- **Formulários:** preenchimento automático do navegador (nome, e-mail, telefone, cidade), teclado certo no celular, exemplos dentro dos campos, aviso de privacidade e limite de 5 envios por hora por visitante e formulário (mude com o filtro `lu_rate_limit`; `0` desliga).
+- **Busca e compartilhamento:** descrição e prévia para WhatsApp/Facebook quando nenhum plugin de SEO estiver ativo.
+- **Textos:** título padrão "Dicionário Mineirês"; frase de apoio da capa mais curta; rodapé com ano e nome do site e mais enxuto quando não há redes sociais.

@@ -1,3 +1,7 @@
+/* Mesmas fontes do site, hospedadas no tema. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); }
+
 /* Estilo do editor, para escrever já vendo o resultado. */
 
 .editor-styles-wrapper {

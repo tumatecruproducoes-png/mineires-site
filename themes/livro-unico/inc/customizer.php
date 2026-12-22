@@ -75,7 +75,7 @@ function lu_customize_register( $wp_customize ) {
 		'lu_strip_1'         => array( __( 'Garantia 1 (página do livro)', 'livro-unico' ), __( 'Envio para todo o Brasil', 'livro-unico' ), 'text' ),
 		'lu_strip_2'         => array( __( 'Garantia 2 (página do livro)', 'livro-unico' ), __( 'Pagamento seguro (Pix, cartão, boleto)', 'livro-unico' ), 'text' ),
 		'lu_strip_3'         => array( __( 'Garantia 3 (página do livro)', 'livro-unico' ), __( 'Exemplar autografado sob pedido', 'livro-unico' ), 'text' ),
-		'lu_fallback_title'  => array( __( 'Título alternativo (sem WooCommerce)', 'livro-unico' ), __( 'Dicionário Mineires', 'livro-unico' ), 'text' ),
+		'lu_fallback_title'  => array( __( 'Título alternativo (sem WooCommerce)', 'livro-unico' ), __( 'Dicionário Mineirês', 'livro-unico' ), 'text' ),
 	);
 
 	foreach ( $fields as $key => $field ) {
@@ -123,7 +123,7 @@ function lu_customize_register( $wp_customize ) {
 	$author_fields = array(
 		'lu_author_eyebrow' => array( __( 'Rótulo da seção', 'livro-unico' ), __( 'Sobre o autor', 'livro-unico' ) ),
 		'lu_author_name'    => array( __( 'Nome do autor', 'livro-unico' ), __( 'Paulo Araújo', 'livro-unico' ) ),
-		'lu_author_role'    => array( __( 'Descrição curta (ex.: escritor e pesquisador)', 'livro-unico' ), __( 'Autor do Dicionário Mineires', 'livro-unico' ) ),
+		'lu_author_role'    => array( __( 'Descrição curta (ex.: escritor e pesquisador)', 'livro-unico' ), __( 'Autor do Dicionário Mineirês', 'livro-unico' ) ),
 	);
 
 	foreach ( $author_fields as $key => $field ) {

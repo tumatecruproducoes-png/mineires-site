@@ -32,6 +32,17 @@
 			}
 		} );
 
+		// Ao passar para tela larga, o menu deixa de ser cortina: solta a rolagem da página.
+		if ( window.matchMedia ) {
+			window.matchMedia( '(min-width: 1025px)' ).addEventListener( 'change', function ( e ) {
+				if ( e.matches ) {
+					burger.setAttribute( 'aria-expanded', 'false' );
+					nav.classList.remove( 'is-open' );
+					doc.body.style.overflow = '';
+				}
+			} );
+		}
+
 		doc.addEventListener( 'keydown', function ( e ) {
 			if ( 'Escape' === e.key && nav.classList.contains( 'is-open' ) ) {
 				burger.setAttribute( 'aria-expanded', 'false' );
@@ -64,7 +75,16 @@
 				nearFooter = footer.getBoundingClientRect().top < window.innerHeight - 60;
 			}
 
-			buybar.classList.toggle( 'is-visible', y > 420 && ! nearFooter );
+			// Só aparece quando o botão de compra do topo já saiu da tela.
+			var cta = doc.getElementById( 'lu-hero-cta' );
+			var ctaVisivel = false;
+
+			if ( cta ) {
+				var r = cta.getBoundingClientRect();
+				ctaVisivel = r.top >= 0 && r.bottom <= window.innerHeight; // inteiro na tela
+			}
+
+			buybar.classList.toggle( 'is-visible', ! ctaVisivel && ! nearFooter );
 		}
 
 		ticking = false;

@@ -16,7 +16,7 @@ $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'l
 <section class="lu-hero">
 	<div class="lu-wrap lu-hero__grid">
 
-		<div class="lu-hero__content lu-reveal">
+		<div class="lu-hero__content">
 
 			<?php if ( $eyebrow ) : ?>
 				<p class="lu-eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
@@ -35,10 +35,10 @@ $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'l
 			<?php endif; ?>
 
 			<?php if ( $book['excerpt'] ) : ?>
-				<p class="lu-hero__excerpt"><?php echo esc_html( wp_trim_words( $book['excerpt'], 46 ) ); ?></p>
+				<p class="lu-hero__excerpt"><?php echo esc_html( wp_trim_words( $book['excerpt'], 30 ) ); ?></p>
 			<?php endif; ?>
 
-			<div class="lu-hero__cta">
+			<div class="lu-hero__cta" id="lu-hero-cta">
 				<a class="lu-btn" href="<?php echo esc_url( $book['url'] ); ?>">
 					<span><?php echo esc_html( $cta ); ?></span>
 					<?php if ( $book['price_html'] ) : ?>
@@ -51,7 +51,7 @@ $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'l
 
 		</div>
 
-		<a class="lu-book lu-reveal" href="<?php echo esc_url( $book['url'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Ver a página de compra de %s', 'livro-unico' ), $book['title'] ) ); ?>">
+		<a class="lu-book" href="<?php echo esc_url( $book['url'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Ver a página de compra de %s', 'livro-unico' ), $book['title'] ) ); ?>">
 			<div class="lu-book__inner">
 				<div class="lu-book__pages" aria-hidden="true"></div>
 				<div class="lu-book__cover">
@@ -68,7 +68,6 @@ $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'l
 			<?php if ( $badge ) : ?>
 				<span class="lu-book__badge <?php echo $book['on_sale'] ? 'lu-book__badge--sale' : ''; ?>"><?php echo esc_html( $badge ); ?></span>
 			<?php endif; ?>
-			<span class="lu-book__hint"><?php esc_html_e( 'Clique na capa para comprar', 'livro-unico' ); ?></span>
 		</a>
 
 	</div>

@@ -4,7 +4,7 @@ Theme URI: https://example.com/livro-unico
 Author: Paulo Araújo
 Author URI: https://example.com
 Description: Tema WordPress de produto único, criado para vender UM livro. Home com destaque total para a capa, preço e botão de compra vindos do WooCommerce, seção "Sobre o autor", páginas de formulário (quero vender, comprar em lote, corrigir expressão, enviar expressão) e rodapé só com as redes sociais do autor. Paleta de azulejo mineiro — azul, cinza e branco, com o vermelho da capa só nos detalhes. 100% responsivo.
-Version: 1.2.0
+Version: 1.3.0
 Update URI: https://github.com/tumatecruproducoes-png/mineires-site
 Requires at least: 6.1
 Tested up to: 6.8
@@ -16,6 +16,22 @@ Tags: e-commerce, one-column, custom-colors, custom-logo, custom-menu, editor-st
 WC requires at least: 6.0
 WC tested up to: 9.9
 */
+
+/* Fontes hospedadas no próprio tema (sem Google Fonts): variáveis, só o alfabeto latino. */
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Playfair Display";
+	font-style: normal;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url("assets/fonts/playfair-display-latin-wght-normal.woff2") format("woff2");
+}
 
 /* ==========================================================================
    1. Tokens
@@ -29,7 +45,7 @@ WC tested up to: 9.9
 	--lu-surface: #ffffff;
 	--lu-ink: #14232a;
 	--lu-ink-soft: #3d4f57;
-	--lu-muted: #74848b;
+	--lu-muted: #5a6a72;
 	--lu-line: #d3e0e5;
 	--lu-line-soft: #e6eef1;
 	/* principal = azul do azulejo */
@@ -182,7 +198,7 @@ th, td { border-bottom: 1px solid var(--lu-line); padding: .7rem .6rem; text-ali
 
 .lu-eyebrow {
 	font-family: var(--lu-sans);
-	font-size: .72rem;
+	font-size: .75rem;
 	font-weight: 600;
 	letter-spacing: .18em;
 	text-transform: uppercase;
@@ -348,11 +364,12 @@ th, td { border-bottom: 1px solid var(--lu-line); padding: .7rem .6rem; text-ali
 	color: var(--lu-ink);
 	line-height: 1.1;
 }
+.lu-brand { min-height: 44px; }
 .lu-brand img { max-height: 46px; width: auto; margin-inline: auto; }
 .lu-brand__tag {
 	display: block;
 	font-family: var(--lu-sans);
-	font-size: .68rem;
+	font-size: .75rem;
 	font-weight: 500;
 	letter-spacing: .14em;
 	text-transform: uppercase;
@@ -461,7 +478,7 @@ th, td { border-bottom: 1px solid var(--lu-line); padding: .7rem .6rem; text-ali
 	border-radius: 999px;
 	background: var(--lu-red);
 	color: #fff;
-	font-size: .68rem;
+	font-size: .75rem;
 	font-weight: 700;
 	display: flex;
 	align-items: center;
@@ -581,7 +598,7 @@ th, td { border-bottom: 1px solid var(--lu-line); padding: .7rem .6rem; text-ali
 	box-shadow: 0 0 0 3px rgba(47, 107, 79, .18);
 }
 .lu-hero__stock.is-out { color: var(--lu-muted); }
-.lu-hero__stock.is-out::before { box-shadow: 0 0 0 3px rgba(122, 115, 103, .18); }
+.lu-hero__stock.is-out::before { box-shadow: 0 0 0 3px rgba(90, 106, 114, .18); }
 
 /* --- book object --- */
 
@@ -666,7 +683,7 @@ th, td { border-bottom: 1px solid var(--lu-line); padding: .7rem .6rem; text-ali
 	z-index: 5;
 	background: var(--lu-red);
 	color: #fff;
-	font-size: .7rem;
+	font-size: .75rem;
 	font-weight: 700;
 	letter-spacing: .1em;
 	text-transform: uppercase;
@@ -905,12 +922,13 @@ a.lu-card__more:hover { gap: .65rem; }
 	appearance: none;
 }
 .lu-form select {
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7367' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6a72' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 	background-repeat: no-repeat;
 	background-position: right .8rem center;
 	background-size: 16px;
 	padding-right: 2.4rem;
 }
+::placeholder { color: var(--lu-muted); opacity: 1; }
 .lu-form textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
 
 .lu-form input:focus,
@@ -1013,7 +1031,14 @@ a.lu-card__more:hover { gap: .65rem; }
 }
 .lu-aside__book img { width: 74px; border-radius: 2px 4px 4px 2px; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .55); }
 .lu-aside__book strong { font-family: var(--lu-serif); font-size: 1.02rem; display: block; line-height: 1.25; }
-.lu-aside__book span { font-size: .85rem; color: var(--lu-muted); }
+.lu-aside__book-info { display: block; }
+.lu-aside__book-price { display: block; margin-top: .15rem; font-size: .9rem; color: var(--lu-ink-soft); }
+
+/* Alvos de toque de pelo menos 44 px e estoque legível na página do produto */
+.woocommerce div.product div.images .woocommerce-product-gallery__trigger { width: 44px; height: 44px; }
+.woocommerce div.product p.stock,
+.woocommerce div.product .stock { color: var(--lu-ok); font-weight: 600; font-size: .95rem; }
+.woocommerce div.product p.stock.out-of-stock { color: var(--lu-err); }
 
 /* ==========================================================================
    12. Footer
@@ -1037,6 +1062,9 @@ a.lu-card__more:hover { gap: .65rem; }
 	pointer-events: none;
 }
 .lu-footer > * { position: relative; z-index: 1; }
+.lu-footer--plain { padding-block: 1.1rem; }
+.lu-footer__copy { margin: 0; font-size: .8rem; color: rgba(255, 255, 255, .82); }
+.lu-social + .lu-footer__copy { margin-top: 1.1rem; }
 
 .lu-social {
 	display: flex;
@@ -1315,12 +1343,15 @@ a.lu-card__more:hover { gap: .65rem; }
    15. Reveal on scroll
    ========================================================================== */
 
-.lu-reveal {
+/* Só esconde se o JavaScript está ligado (classe "js" posta no <html> antes de pintar).
+   Sem JS, ou se o script demorar, o conteúdo aparece normalmente. */
+.js .lu-reveal {
 	opacity: 0;
 	transform: translateY(18px);
 	transition: opacity .7s var(--lu-ease), transform .7s var(--lu-ease);
 }
-.lu-reveal.is-in { opacity: 1; transform: none; }
+.js .lu-reveal.is-in,
+.lu-reveal-ok .lu-reveal { opacity: 1; transform: none; }
 
 /* ==========================================================================
    16. Responsive
@@ -1373,6 +1404,82 @@ a.lu-card__more:hover { gap: .65rem; }
 	.lu-hero__cta .lu-btn { width: 100%; }
 }
 
+/* Barra de compra (celular/tablet): aparece quando o botão do topo sai da tela */
+.lu-buybar {
+	display: none;
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 90;
+	padding: .65rem clamp(1.15rem, 5vw, 2rem) calc(.65rem + env(safe-area-inset-bottom));
+	background: rgba(245, 248, 249, .96);
+	border-top: 1px solid var(--lu-line);
+	box-shadow: 0 -10px 30px -18px rgba(20, 35, 42, .45);
+	transform: translateY(110%);
+	transition: transform .3s var(--lu-ease);
+}
+.lu-buybar.is-visible { transform: none; }
+.lu-buybar .lu-btn { width: 100%; justify-content: center; }
+
+@media (max-width: 1024px) {
+	.lu-buybar { display: block; }
+	.lu-book { width: min(62%, 250px); }
+}
+@media (max-width: 1024px) and (max-height: 760px) {
+	.lu-book { width: min(48%, 190px); }
+}
+
+/* Computador: os links do menu ficam no cabeçalho, com o botão Comprar à vista
+   (o hambúrguer continua só no celular e no tablet). */
+@media (min-width: 1025px) {
+	.lu-header__inner { grid-template-columns: auto 1fr auto; gap: 1.4rem; }
+	.lu-brand { grid-area: 1 / 1; justify-self: start; text-align: left; justify-content: flex-start; }
+	.lu-burger { display: none; }
+
+	.lu-nav {
+		grid-area: 1 / 2;
+		position: static;
+		inset: auto;
+		height: auto;
+		padding: 0;
+		background: transparent;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 1.6rem;
+		overflow: visible;
+		transform: none;
+		transition: none;
+		z-index: auto;
+	}
+	.lu-nav > * { width: auto; max-width: none; margin-inline: 0; }
+	.lu-nav__list { flex-direction: row; align-items: center; gap: 1.5rem; }
+	.lu-nav__list > li { border: 0; }
+	.lu-nav__list a { padding: .6rem 0; font-family: var(--lu-sans); font-size: .95rem; font-weight: 500; white-space: nowrap; }
+	.lu-nav .lu-btn { margin-top: 0; white-space: nowrap; }
+	.lu-nav__list .sub-menu {
+		display: none;
+		position: absolute;
+		top: 100%;
+		left: -.8rem;
+		min-width: 14rem;
+		padding: .5rem .8rem;
+		background: var(--lu-surface);
+		border: 1px solid var(--lu-line);
+		border-radius: var(--lu-radius-lg);
+		box-shadow: var(--lu-shadow-card);
+	}
+	.lu-nav__list li:hover > .sub-menu,
+	.lu-nav__list li:focus-within > .sub-menu { display: block; }
+}
+
+@media (min-width: 1025px) and (max-width: 1199px) {
+	.lu-header__inner { gap: 1rem; }
+	.lu-nav { gap: 1rem; }
+	.lu-nav__list { gap: 1rem; }
+	.lu-nav__list a { font-size: .88rem; }
+	.lu-brand__tag { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after {
 		animation-duration: .01ms !important;
@@ -1380,7 +1487,7 @@ a.lu-card__more:hover { gap: .65rem; }
 		transition-duration: .01ms !important;
 		scroll-behavior: auto !important;
 	}
-	.lu-reveal { opacity: 1; transform: none; }
+	.js .lu-reveal { opacity: 1; transform: none; }
 }
 
 @media print {

@@ -30,7 +30,7 @@ $book = lu_book_data();
 	<div class="lu-wrap lu-section lu-section--tight" style="padding-top:0" id="form">
 		<div class="lu-form-layout">
 
-			<div class="lu-reveal">
+			<div>
 				<?php
 				// Conteúdo livre da página, se o autor escrever algo no editor.
 				while ( have_posts() ) :
@@ -47,7 +47,7 @@ $book = lu_book_data();
 				?>
 			</div>
 
-			<aside class="lu-aside lu-reveal">
+			<aside class="lu-aside">
 
 				<?php if ( ! empty( $form['aside'] ) ) : ?>
 					<div class="lu-aside__box">
@@ -65,9 +65,9 @@ $book = lu_book_data();
 						<h3><?php esc_html_e( 'O livro', 'livro-unico' ); ?></h3>
 						<a class="lu-aside__book" href="<?php echo esc_url( $book['url'] ); ?>">
 							<?php echo wp_kses_post( $book['cover'] ); ?>
-							<span>
+							<span class="lu-aside__book-info">
 								<strong><?php echo esc_html( $book['title'] ); ?></strong>
-								<span><?php echo wp_kses_post( $book['price_html'] ); ?></span>
+								<span class="lu-aside__book-price"><?php echo wp_kses_post( $book['price_html'] ); ?></span>
 							</span>
 						</a>
 						<p style="margin-top:1.1rem">
