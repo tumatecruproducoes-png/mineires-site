@@ -38,35 +38,27 @@ function tm_card_years() {
 }
 
 /**
- * Como o fundo do cartão é impresso.
+ * Fundo do cartão: sempre branco.
  *
- * 'branco'  — o cartão com o fundo branco (padrão). No vinil transparente o
- *             branco também ajuda: sem ele a arte fica lavada, por causa da
- *             superfície aparecendo por trás de tudo.
- * 'vazado'  — tudo que seria branco fica transparente, para quem quer o
- *             adesivo realmente vazado e vai colar em superfície clara.
+ * Antes dava para escolher "vazado" (transparente, para vinil). Hoje o cartão é
+ * sempre impresso com fundo branco; a opção salva no banco (tm_card_bg) é ignorada.
  *
  * @return string
  */
 function tm_card_bg_mode() {
-	$modo = (string) tm_opt( 'tm_card_bg', 'branco' );
-
-	return ( 'vazado' === $modo ) ? 'vazado' : 'branco';
+	return 'branco';
 }
 
 /**
- * Cor da tinta do cartão.
+ * Cor da tinta do cartão: sempre vermelha, a cor do UAI Card.
  *
- * 'vermelho' — a cor do UAI Card. É o padrão.
- * 'verde'    — como o RG de papel, que o decreto manda imprimir "com fundo em
- *              verde claro e texto na cor verde".
+ * Antes dava para escolher verde (como o RG). Hoje é sempre vermelho; a opção
+ * salva no banco (tm_card_ink) é ignorada.
  *
  * @return string
  */
 function tm_card_ink() {
-	$cor = (string) tm_opt( 'tm_card_ink', 'vermelho' );
-
-	return ( 'verde' === $cor ) ? 'verde' : 'vermelho';
+	return 'vermelho';
 }
 
 /** O QR leva uma placa branca atrás mesmo no modo vazado? */

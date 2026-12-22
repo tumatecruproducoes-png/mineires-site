@@ -110,8 +110,8 @@ indisponível — e ninguém consegue comprar.
 | Validade do cartão | 2 anos a partir da emissão |
 | Assina o verso | Paulo Araújo, pela regional do titular |
 | Cartões por folha | 4 (dá para trocar por 3 ou 2 na hora de imprimir) |
-| Tinta | vermelha (dá para trocar por verde, como o RG) |
-| Fundo do cartão | branco (dá para trocar por vazado) |
+| Tinta | sempre vermelha |
+| Fundo do cartão | sempre branco |
 
 Tudo isso muda em **Teste de compra → Configurações**, junto com os textos da
 página: título, linha do selo, texto de apresentação e o aviso do rodapé.
@@ -244,9 +244,12 @@ de usuário dele. É isso que ele está comprando.
 cartão entra em **Teste de compra → Impressão**, com o status *aguardando
 impressão*. O menu mostra quantos estão na fila.
 
-**Para imprimir:** marque os cartões, escolha a **arrumação da folha**, a
-**tinta** e o **fundo** ao lado do botão e clique em **Imprimir selecionados** —
-a folha abre pronta. A escolha fica guardada para a próxima vez.
+**Para imprimir:** marque os cartões (ou clique na linha), escolha a **arrumação
+da folha** (4, 3 ou 2 por folha) e clique em **Imprimir selecionados** — a folha
+abre pronta numa aba nova. A arrumação escolhida fica guardada para a próxima
+vez. Na própria folha dá para trocar a arrumação sem voltar à fila. Depois de
+imprimir, use **Marcar como impressos** (ou **Já imprimi — dar baixa**, na folha)
+para tirar os cartões da fila.
 
 Cada usuário ocupa uma faixa da folha A4, com a **frente e o verso lado a lado**,
 em **90 × 60 mm cada face**. Dobrado, o cartão fica com esses
@@ -273,27 +276,13 @@ lado, com 2,4 cm de margem. Aí é só girar a folha para recortar.
 A linha pontilhada de corte envolve a dupla inteira: é por ela que se recorta, e
 a dobra é no meio.
 
-### Tinta
+### Tinta e fundo
 
-O padrão é **vermelha**, a cor do UAI Card. No seletor ao lado de "Imprimir
-selecionados" dá para trocar para a **tinta verde**, como o RG de papel — o
-decreto manda imprimir "com fundo em verde claro e texto na cor verde". A
-escolha vale para a folha e também para a prévia na loja.
+O cartão sai **sempre com tinta vermelha e fundo branco**, na folha e na prévia da
+loja. Não há mais seletor de tinta verde nem de fundo vazado; se o banco ainda
+guarda uma escolha antiga (`tm_card_ink`, `tm_card_bg`), ela é ignorada.
 
-### Fundo do cartão
-
-O padrão é **fundo branco**, inclusive para vinil. Sem o branco a arte fica
-lavada, porque a superfície colada aparece por trás de tudo e come o contraste.
-
-Se quiser o adesivo vazado, escolha **Fundo vazado (transparente)** no seletor
-ao lado de "Imprimir selecionados": tudo que seria branco fica transparente e
-sai só a tinta. Na tela da folha, o xadrez cinza claro mostra o que ficou
-vazado; ele não sai impresso. Nesse modo o QR mantém uma plaquinha branca atrás
-(senão nenhum leitor lê em superfície escura) — para vazar o QR também:
-`add_filter( 'tm_card_qr_plate', '__return_false' );`. E os textos são escuros:
-em superfície clara fica ótimo, em superfície escura eles somem.
-
-Para o fundo sem a trama de papel-moeda, nos dois modos:
+Para o fundo sem a trama de papel-moeda:
 
 ```php
 add_filter( 'tm_card_bg_opacity', function () { return 0; } );
@@ -537,6 +526,7 @@ teste-mineires/
 
 ## Histórico
 
+- **1.23.0** — Impressão: o cartão sai sempre vermelho, com fundo branco (seletores de tinta e fundo removidos). Tela da fila renovada: escolha da arrumação com miniaturas, barra de ações que acompanha a rolagem, contador de cartões marcados, botões que só ficam ativos com seleção, "Marcar como impressos" na aba de aguardando e "Devolver para a fila" na de impressos, linha inteira clicável, situação em etiqueta colorida, botão "Ver" que abre o cartão sem chamar a impressora e quantidade de cartões aguardando na aba. Folha: troca de arrumação (4/3/2 por folha) sem voltar à fila e dicas em lista.
 - **1.22.6** — Se a página da prova ficar guardada em cache por mais de 24 h, o código de segurança vence e o cadastro falhava com "Algo deu errado". Agora a mensagem diz o que fazer: atualizar a página (F5).
 - **1.22.5** — O texto de apresentação padrão da prova acompanha as configurações (perguntas por teste, segundos por pergunta e acertos para passar), em vez de dizer sempre 25 / 20 s / 18. Quem já salvou um texto próprio em "Texto de apresentação" não é afetado.
 - **1.22.4** — "Imprimir selecionados" busca a folha por AJAX e a escreve numa aba nova; se o site atrapalhar, o motivo aparece na tela. A versão do plugin aparece no título da tela.
