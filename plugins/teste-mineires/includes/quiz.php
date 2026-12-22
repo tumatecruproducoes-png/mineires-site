@@ -345,15 +345,22 @@ add_shortcode( 'teste_compra', 'tm_shortcode' );
 
 /** Texto de apresentação padrão. */
 function tm_default_intro() {
-	return __(
+	// Os números vêm das configurações (Perguntas por teste, Segundos por pergunta, Acertos para passar),
+	// para o texto nunca contradizer a prova.
+	return sprintf(
+		__(
 		'O UAI Card é concedido a todos aqueles que moram em Minas Gerais há mais de 5 anos, têm residência fixa, parentes mineiros, entre outros atributos comportamentais.
 
-Além disso, é necessário ser aprovado na prova teórica, com 25 questões sobre Minas Gerais. As questões são sorteadas na hora, de um banco que muda a cada edital, e cada uma tem 20 segundos de resposta. Não há como voltar, pular ou consultar: quem sabe, sabe. São necessários 18 acertos para a aprovação.
+Além disso, é necessário ser aprovado na prova teórica, com %1$d questões sobre Minas Gerais. As questões são sorteadas na hora, de um banco que muda a cada edital, e cada uma tem %2$d segundos de resposta. Não há como voltar, pular ou consultar: quem sabe, sabe. São necessários %3$d acertos para a aprovação.
 
 Aprovado, o cidadão pode emitir o seu UAI Card provisório, com validade de 2 anos, pagando a taxa de emissão de R$ 9,72 para receber o cartão no endereço informado. Depois disso, poderá requerer o UAI Card definitivo na prova presencial.
 
 Antes das questões, o candidato deve preencher o cadastro abaixo.',
 		'teste-mineires'
+		),
+		tm_total_questions(),
+		tm_seconds_per_question(),
+		tm_pass_mark()
 	);
 }
 
