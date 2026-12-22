@@ -196,6 +196,63 @@ add_action( 'admin_post_tm_print_sheet', 'tm_print_sheet_from_post' );
 // O botão da tela busca a folha por AJAX e a escreve numa aba nova (não depende de navegação).
 add_action( 'wp_ajax_tm_print_sheet', 'tm_print_sheet_from_post' );
 
+/**
+ * Guarda o enquadramento da foto de um cartão (zoom e posição dentro do quadro).
+ *
+ * Vai no cadastro do cartão, na chave "foto_ajuste"; centralizada e sem zoom, a chave é apagada.
+ */
+function tm_print_photo_save() {
+	check_ajax_referer( 'tm_foto', 'nonce' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sem permissão.', 'teste-mineires' ) ), 403 );
+	}
+
+	global $wpdb;
+
+	$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+	$linhas = tm_attempts_by_ids( array( $id ) );
+	$linha  = $linhas ? reset( $linhas ) : null;
+
+	if ( ! $linha ) {
+		wp_send_json_error( array( 'message' => __( 'Cartão não encontrado.', 'teste-mineires' ) ) );
+	}
+
+	$src = tm_card_photo_src( (int) $linha->photo_id, 'large' );
+
+	if ( ! $src ) {
+		wp_send_json_error( array( 'message' => __( 'Este cartão não tem foto.', 'teste-mineires' ) ) );
+	}
+
+	$dados = ! empty( $linha->data ) ? json_decode( (string) $linha->data, true ) : array();
+	$dados = is_array( $dados ) ? $dados : array();
+
+	$ajuste = tm_card_photo_clamp(
+		$src[1],
+		$src[2],
+		isset( $_POST['z'] ) ? (float) wp_unslash( $_POST['z'] ) : 1,
+		isset( $_POST['u'] ) ? (float) wp_unslash( $_POST['u'] ) : 0.5,
+		isset( $_POST['v'] ) ? (float) wp_unslash( $_POST['v'] ) : 0.5
+	);
+
+	// Centralizada e sem zoom é o padrão: não precisa guardar nada.
+	if ( array( 'z' => 1.0, 'u' => 0.5, 'v' => 0.5 ) === $ajuste ) {
+		unset( $dados['foto_ajuste'] );
+	} else {
+		$dados['foto_ajuste'] = $ajuste;
+	}
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ok = $wpdb->update( tm_table(), array( 'data' => wp_json_encode( $dados ) ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
+
+	if ( false === $ok ) {
+		wp_send_json_error( array( 'message' => __( 'Não consegui salvar. Tente de novo.', 'teste-mineires' ) ) );
+	}
+
+	wp_send_json_success( $ajuste );
+}
+add_action( 'wp_ajax_tm_photo_save', 'tm_print_photo_save' );
+
 /** Botão "já imprimi" da própria folha. */
 function tm_print_mark_from_sheet() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -346,6 +403,50 @@ function tm_print_page() {
 	.tm-fila .tm-pill-data { display: block; margin-top: 2px; }
 
 	.tm-fila #tm-print-ok p { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+	/* miniatura da foto (já no enquadramento que vai para o cartão) */
+	.tm-fila .tm-foto-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; }
+	.tm-fila .tm-mini { position: relative; display: block; width: 42px; height: 55px; overflow: hidden; border: 1px solid #c3c4c7; border-radius: 4px; background: #e9ded0; }
+	.tm-fila .tm-mini img { display: block; }
+	.tm-fila .tm-foto-btn:hover .tm-mini { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+	.tm-fila .tm-foto-btn:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: 2px; border-radius: 4px; }
+	.tm-fila .tm-foto-btn__txt { font-size: 11px; color: var(--wp-admin-theme-color, #2271b1); }
+
+	/* janela de ajuste da foto */
+	.tm-modal { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(29, 35, 39, .62); }
+	.tm-modal[hidden] { display: none; }
+	.tm-modal__caixa { width: 100%; max-width: 400px; max-height: calc(100vh - 32px); overflow: auto; padding: 18px 20px 16px; background: #fff; border-radius: 8px; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .6); }
+	.tm-modal__caixa h2 { margin: 0 0 4px; font-size: 16px; }
+	.tm-modal__nome { font-weight: 400; color: #50575e; }
+	.tm-modal__dica { margin: 0 0 12px; color: #50575e; font-size: 12.5px; line-height: 1.45; }
+	.tm-quadro {
+		position: relative;
+		width: 304px;
+		height: 396px;
+		max-width: 100%;
+		margin: 0 auto 12px;
+		overflow: hidden;
+		border: 2px solid #8e1c20;
+		border-radius: 8px;
+		background: #e9ded0;
+		cursor: grab;
+		touch-action: none;
+		user-select: none;
+	}
+	.tm-quadro:active { cursor: grabbing; }
+	.tm-quadro:focus-visible { outline: 3px solid var(--wp-admin-theme-color, #2271b1); outline-offset: 2px; }
+	.tm-quadro img { position: absolute; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+	/* a faixa que a sigla cobre no cartão */
+	.tm-quadro__sigla {
+		position: absolute; left: 0; right: 0; bottom: 0; padding: 7px 0 9px; pointer-events: none;
+		background: linear-gradient(to top, rgba(42, 31, 35, .62), rgba(42, 31, 35, 0));
+		font-size: 24px; font-weight: 700; letter-spacing: .5em; text-indent: .5em; text-align: center; color: rgba(255, 255, 255, .92);
+	}
+	.tm-modal__zoom { display: flex; align-items: center; gap: 8px; margin: 0 auto 14px; max-width: 304px; }
+	.tm-modal__zoom input[type="range"] { flex: 1; }
+	.tm-modal__zoom button { min-width: 34px; padding: 0 8px; font-size: 18px; line-height: 1; }
+	.tm-modal__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+	.tm-modal__msg { flex-basis: 100%; min-height: 1.3em; font-size: 12.5px; color: #8e1c20; }
 	</style>
 
 	<div class="wrap tm-fila">
@@ -467,6 +568,7 @@ function tm_print_page() {
 				<thead>
 					<tr>
 						<td class="check-column"><input type="checkbox" id="tm-todos" aria-label="<?php esc_attr_e( 'Marcar todos', 'teste-mineires' ); ?>" /></td>
+						<th style="width:74px"><?php esc_html_e( 'Foto', 'teste-mineires' ); ?></th>
 						<th style="width:150px"><?php esc_html_e( 'Nº de usuário', 'teste-mineires' ); ?></th>
 						<th><?php esc_html_e( 'Titular', 'teste-mineires' ); ?></th>
 						<th style="width:150px"><?php esc_html_e( 'Mora em', 'teste-mineires' ); ?></th>
@@ -478,7 +580,7 @@ function tm_print_page() {
 				</thead>
 				<tbody>
 					<?php if ( ! $fila['linhas'] ) : ?>
-						<tr class="tm-vazio"><td colspan="8">
+						<tr class="tm-vazio"><td colspan="9">
 							<?php echo esc_html( '' !== $busca ? __( 'Nenhum cartão encontrado para essa busca.', 'teste-mineires' ) : ( isset( $vazio[ $filtro ] ) ? $vazio[ $filtro ] : $vazio['todos'] ) ); ?>
 						</td></tr>
 					<?php endif; ?>
@@ -493,6 +595,29 @@ function tm_print_page() {
 								<input type="checkbox" name="ids[]" value="<?php echo esc_attr( $linha->id ); ?>"
 									aria-label="<?php echo esc_attr( sprintf( /* translators: %s: nome */ __( 'Marcar %s', 'teste-mineires' ), $card['nome'] ) ); ?>" />
 							</th>
+							<td class="tm-fototd">
+								<?php
+								$grande = $linha->photo_id ? tm_card_photo_src( (int) $linha->photo_id, 'large' ) : null;
+								$mini   = $linha->photo_id ? tm_card_photo_src( (int) $linha->photo_id, 'medium' ) : null;
+								$aj     = $card['foto_ajuste'];
+								?>
+								<?php if ( $grande && $mini ) : ?>
+									<button type="button" class="tm-foto-btn" title="<?php esc_attr_e( 'Ajustar a foto dentro do quadro do cartão', 'teste-mineires' ); ?>"
+										data-id="<?php echo (int) $linha->id; ?>"
+										data-nome="<?php echo esc_attr( $card['nome'] ); ?>"
+										data-src="<?php echo esc_url( $grande[0] ); ?>"
+										data-w="<?php echo (int) $grande[1]; ?>"
+										data-h="<?php echo (int) $grande[2]; ?>"
+										data-z="<?php echo esc_attr( $aj ? $aj['z'] : 1 ); ?>"
+										data-u="<?php echo esc_attr( $aj ? $aj['u'] : 0.5 ); ?>"
+										data-v="<?php echo esc_attr( $aj ? $aj['v'] : 0.5 ); ?>">
+										<span class="tm-mini"><img loading="lazy" alt="" src="<?php echo esc_url( $mini[0] ); ?>" style="<?php echo esc_attr( tm_card_photo_style( $grande[1], $grande[2], $aj ) ); ?>" /></span>
+										<span class="tm-foto-btn__txt"><?php esc_html_e( 'Ajustar', 'teste-mineires' ); ?></span>
+									</button>
+								<?php else : ?>
+									<span class="tm-mut"><?php esc_html_e( 'sem foto', 'teste-mineires' ); ?></span>
+								<?php endif; ?>
+							</td>
 							<td class="tm-num"><code><?php echo esc_html( $linha->card_number ); ?></code></td>
 							<td class="tm-nome">
 								<strong><?php echo esc_html( $card['nome'] ); ?></strong>
@@ -530,6 +655,28 @@ function tm_print_page() {
 				</tbody>
 			</table>
 		</form>
+	</div>
+
+	<div class="tm-modal" id="tm-foto-modal" hidden>
+		<div class="tm-modal__caixa" role="dialog" aria-modal="true" aria-labelledby="tm-foto-titulo">
+			<h2 id="tm-foto-titulo"><?php esc_html_e( 'Ajustar foto', 'teste-mineires' ); ?> <span class="tm-modal__nome" id="tm-foto-nome"></span></h2>
+			<p class="tm-modal__dica"><?php esc_html_e( 'Arraste a foto para mover e use o controle abaixo (ou a roda do mouse) para ampliar. O quadro é do tamanho da foto no cartão; a faixa escura embaixo é coberta pela sigla.', 'teste-mineires' ); ?></p>
+			<div class="tm-quadro" id="tm-quadro" tabindex="0" role="img" aria-label="<?php esc_attr_e( 'Quadro da foto. Use as setas para mover e + e - para ampliar.', 'teste-mineires' ); ?>">
+				<img id="tm-quadro-img" alt="" draggable="false" />
+				<div class="tm-quadro__sigla"><?php echo esc_html__( 'SIMG', 'teste-mineires' ); ?></div>
+			</div>
+			<div class="tm-modal__zoom">
+				<button type="button" class="button" id="tm-z-menos" aria-label="<?php esc_attr_e( 'Reduzir', 'teste-mineires' ); ?>">&minus;</button>
+				<input type="range" id="tm-z" min="1" max="3" step="0.01" value="1" aria-label="<?php esc_attr_e( 'Ampliar', 'teste-mineires' ); ?>" />
+				<button type="button" class="button" id="tm-z-mais" aria-label="<?php esc_attr_e( 'Ampliar', 'teste-mineires' ); ?>">+</button>
+			</div>
+			<div class="tm-modal__acoes">
+				<button type="button" class="button button-primary" id="tm-foto-salvar"><?php esc_html_e( 'Salvar', 'teste-mineires' ); ?></button>
+				<button type="button" class="button" id="tm-foto-reset"><?php esc_html_e( 'Centralizar', 'teste-mineires' ); ?></button>
+				<button type="button" class="button-link" id="tm-foto-fechar"><?php esc_html_e( 'Cancelar', 'teste-mineires' ); ?></button>
+				<span class="tm-modal__msg" id="tm-foto-msg" aria-live="polite"></span>
+			</div>
+		</div>
 	</div>
 
 	<script>
@@ -612,6 +759,117 @@ function tm_print_page() {
 		}
 
 		atualizar();
+
+		/* ------------------------------------------------------------------
+		 * Ajuste da foto dentro do quadro (mover e ampliar)
+		 * ---------------------------------------------------------------- */
+		var modal = document.getElementById( 'tm-foto-modal' ),
+			quadro = document.getElementById( 'tm-quadro' ),
+			qimg = document.getElementById( 'tm-quadro-img' ),
+			zr = document.getElementById( 'tm-z' ),
+			msg = document.getElementById( 'tm-foto-msg' ),
+			RAZAO = 304 / 396, // largura ÷ altura do quadro da foto no cartão
+			f = null, gatilho = null, arrasto = null; // f = foto aberta: { id, w, h, z, u, v }
+
+		function geom( z ) {
+			var a = f.w / f.h, wp, hp;
+			if ( a >= RAZAO ) { hp = 100 * z; wp = hp * a / RAZAO; } else { wp = 100 * z; hp = wp * RAZAO / a; }
+			return { wp: wp, hp: hp };
+		}
+		function limpa() {
+			f.z = Math.min( 3, Math.max( 1, f.z ) );
+			var g = geom( f.z ), mx = 50 / g.wp, my = 50 / g.hp;
+			f.u = Math.min( 1 - mx, Math.max( mx, f.u ) );
+			f.v = Math.min( 1 - my, Math.max( my, f.v ) );
+		}
+		function estilo( el ) {
+			var g = geom( f.z );
+			el.style.position = 'absolute'; el.style.maxWidth = 'none';
+			el.style.left = ( 50 - f.u * g.wp ) + '%'; el.style.top = ( 50 - f.v * g.hp ) + '%';
+			el.style.width = g.wp + '%'; el.style.height = g.hp + '%';
+		}
+		function desenha() { limpa(); estilo( qimg ); zr.value = f.z; }
+
+		function abrir( btn ) {
+			gatilho = btn;
+			f = { id: btn.dataset.id, w: +btn.dataset.w, h: +btn.dataset.h, z: +btn.dataset.z, u: +btn.dataset.u, v: +btn.dataset.v };
+			document.getElementById( 'tm-foto-nome' ).textContent = '— ' + btn.dataset.nome;
+			msg.textContent = '';
+			qimg.src = btn.dataset.src;
+			modal.hidden = false;
+			desenha();
+			quadro.focus();
+		}
+		function fechar() { modal.hidden = true; f = null; arrasto = null; if ( gatilho ) { gatilho.focus(); } }
+
+		form.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '.tm-foto-btn' );
+			if ( b ) { e.preventDefault(); abrir( b ); }
+		} );
+		document.getElementById( 'tm-foto-fechar' ).addEventListener( 'click', fechar );
+		modal.addEventListener( 'mousedown', function ( e ) { if ( e.target === modal ) { fechar(); } } );
+		document.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Escape' && ! modal.hidden ) { fechar(); } } );
+
+		// Arrastar com o mouse ou o dedo.
+		quadro.addEventListener( 'pointerdown', function ( e ) {
+			arrasto = { x: e.clientX, y: e.clientY, u: f.u, v: f.v };
+			quadro.setPointerCapture( e.pointerId );
+		} );
+		quadro.addEventListener( 'pointermove', function ( e ) {
+			if ( ! arrasto || ! f ) { return; }
+			var g = geom( f.z ), r = quadro.getBoundingClientRect();
+			// a foto acompanha o ponteiro: andar uma fração do quadro muda u/v na proporção inversa do tamanho dela
+			f.u = arrasto.u - ( ( e.clientX - arrasto.x ) / r.width ) * 100 / g.wp;
+			f.v = arrasto.v - ( ( e.clientY - arrasto.y ) / r.height ) * 100 / g.hp;
+			desenha();
+		} );
+		function solta() { arrasto = null; }
+		quadro.addEventListener( 'pointerup', solta );
+		quadro.addEventListener( 'pointercancel', solta );
+
+		// Ampliar: controle, botões, roda do mouse e teclado.
+		zr.addEventListener( 'input', function () { f.z = +zr.value; desenha(); } );
+		document.getElementById( 'tm-z-menos' ).addEventListener( 'click', function () { f.z -= 0.1; desenha(); } );
+		document.getElementById( 'tm-z-mais' ).addEventListener( 'click', function () { f.z += 0.1; desenha(); } );
+		quadro.addEventListener( 'wheel', function ( e ) { e.preventDefault(); f.z -= e.deltaY * 0.0015; desenha(); }, { passive: false } );
+		quadro.addEventListener( 'keydown', function ( e ) {
+			var g = geom( f.z ), passo = 3, ok = true; // 3% do quadro por toque
+			if ( e.key === 'ArrowLeft' ) { f.u -= passo / g.wp; }
+			else if ( e.key === 'ArrowRight' ) { f.u += passo / g.wp; }
+			else if ( e.key === 'ArrowUp' ) { f.v -= passo / g.hp; }
+			else if ( e.key === 'ArrowDown' ) { f.v += passo / g.hp; }
+			else if ( e.key === '+' || e.key === '=' ) { f.z += 0.1; }
+			else if ( e.key === '-' ) { f.z -= 0.1; }
+			else { ok = false; }
+			if ( ok ) { e.preventDefault(); desenha(); }
+		} );
+
+		document.getElementById( 'tm-foto-reset' ).addEventListener( 'click', function () { f.z = 1; f.u = 0.5; f.v = 0.5; desenha(); } );
+
+		document.getElementById( 'tm-foto-salvar' ).addEventListener( 'click', function () {
+			var salvar = this, btn = gatilho;
+			limpa();
+			msg.textContent = 'Salvando…';
+			salvar.disabled = true;
+			var d = new FormData();
+			d.set( 'action', 'tm_photo_save' );
+			d.set( 'nonce', <?php echo wp_json_encode( wp_create_nonce( 'tm_foto' ) ); ?> );
+			d.set( 'id', f.id ); d.set( 'z', f.z ); d.set( 'u', f.u ); d.set( 'v', f.v );
+			fetch( <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>, { method: 'POST', credentials: 'same-origin', body: d } )
+				.then( function ( r ) { return r.ok ? r.json() : { success: false, data: { message: 'O site respondeu HTTP ' + r.status + '. Atualize a página e tente de novo.' } }; } )
+				.then( function ( res ) {
+					salvar.disabled = false;
+					if ( ! res || ! res.success ) { msg.textContent = ( res && res.data && res.data.message ) || 'Não consegui salvar.'; return; }
+					// atualiza a miniatura da linha e os dados do botão
+					btn.dataset.z = res.data.z; btn.dataset.u = res.data.u; btn.dataset.v = res.data.v;
+					var aberta = f;
+					f = { w: +btn.dataset.w, h: +btn.dataset.h, z: +res.data.z, u: +res.data.u, v: +res.data.v };
+					estilo( btn.querySelector( '.tm-mini img' ) );
+					f = aberta;
+					if ( gatilho === btn && ! modal.hidden ) { fechar(); }
+				} )
+				.catch( function ( e ) { salvar.disabled = false; msg.textContent = 'Falha ao salvar: ' + e.message; } );
+		} );
 	}() );
 	</script>
 	<?php

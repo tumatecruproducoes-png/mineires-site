@@ -251,6 +251,9 @@ vez. Na própria folha dá para trocar a arrumação sem voltar à fila. Depois 
 imprimir, use **Marcar como impressos** (ou **Já imprimi — dar baixa**, na folha)
 para tirar os cartões da fila.
 
+Se o rosto ficou cortado ou pequeno, clique na **miniatura da foto** na lista antes de
+imprimir: dá para mover e ampliar a foto dentro do quadro.
+
 Cada usuário ocupa uma faixa da folha A4, com a **frente e o verso lado a lado**,
 em **90 × 60 mm cada face**. Dobrado, o cartão fica com esses
 10,2 × 6,8 cm; aberto, a dupla mede 204 × 68 mm.
@@ -526,6 +529,10 @@ teste-mineires/
 
 ## Histórico
 
+- **1.24.0** — A foto pode ser ajustada dentro do quadro do cartão. Na fila de impressão,
+  clique na miniatura (**Ajustar**), arraste para mover, amplie até 3× e salve. O recorte
+  fica guardado por cartão e vale em todo lugar onde o cartão aparece. O arquivo original
+  da foto não é alterado, e **Centralizar** + **Salvar** volta ao padrão.
 - **1.23.0** — Impressão: o cartão sai sempre vermelho, com fundo branco (seletores de tinta e fundo removidos). Tela da fila renovada: escolha da arrumação com miniaturas, barra de ações que acompanha a rolagem, contador de cartões marcados, botões que só ficam ativos com seleção, "Marcar como impressos" na aba de aguardando e "Devolver para a fila" na de impressos, linha inteira clicável, situação em etiqueta colorida, botão "Ver" que abre o cartão sem chamar a impressora e quantidade de cartões aguardando na aba. Folha: troca de arrumação (4/3/2 por folha) sem voltar à fila e dicas em lista.
 - **1.22.6** — Se a página da prova ficar guardada em cache por mais de 24 h, o código de segurança vence e o cadastro falhava com "Algo deu errado". Agora a mensagem diz o que fazer: atualizar a página (F5).
 - **1.22.5** — O texto de apresentação padrão da prova acompanha as configurações (perguntas por teste, segundos por pergunta e acertos para passar), em vez de dizer sempre 25 / 20 s / 18. Quem já salvou um texto próprio em "Texto de apresentação" não é afetado.

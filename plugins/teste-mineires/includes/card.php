@@ -129,6 +129,14 @@ function tm_card_data( $attempt ) {
 	$numero   = (string) $attempt->card_number;
 	$cidade   = $pega( 'cidade_atual' );
 
+	// Foto ampliada precisa de mais pixels, senão sai borrada na impressão.
+	$foto_ajuste = tm_card_photo_adjust( $dados );
+	$foto_tam    = ! $foto_ajuste ? 'medium_large' : ( $foto_ajuste['z'] > 1.2 ? 'full' : 'large' );
+	$foto_src    = tm_card_photo_src( (int) $attempt->photo_id, $foto_tam );
+	$foto_url    = $foto_src ? $foto_src[0] : '';
+	$foto_w      = $foto_src ? $foto_src[1] : 0;
+	$foto_h      = $foto_src ? $foto_src[2] : 0;
+
 	$card = array(
 		'id'            => (int) $attempt->id,
 		'numero'        => $numero,
@@ -140,7 +148,10 @@ function tm_card_data( $attempt ) {
 		'anteriores'    => $pega( 'cidades_anteriores' ),
 		'motivo'        => $pega( 'motivo' ),
 		'email'         => (string) $attempt->email,
-		'foto'          => tm_card_photo_url( (int) $attempt->photo_id ),
+		'foto'          => $foto_url,
+		'foto_w'        => $foto_w,
+		'foto_h'        => $foto_h,
+		'foto_ajuste'   => $foto_ajuste,
 		'emissao'       => $emissao,
 		'validade'      => $validade,
 		'secretario'    => tm_secretary_name(),
@@ -179,6 +190,113 @@ function tm_card_photo_url( $photo_id ) {
 	$url = wp_get_attachment_image_url( $photo_id, 'medium_large' );
 
 	return $url ? $url : (string) wp_get_attachment_url( $photo_id );
+}
+
+/**
+ * A foto no tamanho pedido: [ endereço, largura, altura ] ou null.
+ *
+ * @param int    $photo_id Anexo da foto.
+ * @param string $tamanho  Tamanho do WordPress ('medium', 'medium_large', 'large'...).
+ */
+function tm_card_photo_src( $photo_id, $tamanho = 'medium_large' ) {
+	if ( ! $photo_id ) {
+		return null;
+	}
+
+	$img = wp_get_attachment_image_src( $photo_id, $tamanho );
+
+	if ( $img && ! empty( $img[0] ) ) {
+		return array( (string) $img[0], max( 1, (int) $img[1] ), max( 1, (int) $img[2] ) );
+	}
+
+	$url = wp_get_attachment_url( $photo_id );
+	$meta = wp_get_attachment_metadata( $photo_id );
+
+	return $url ? array( (string) $url, max( 1, (int) ( $meta['width'] ?? 1 ) ), max( 1, (int) ( $meta['height'] ?? 1 ) ) ) : null;
+}
+
+/** Proporção (largura ÷ altura) do quadro da foto no cartão: 304 × 396, igual ao .tmc-foto do card.css. */
+function tm_card_photo_ratio() {
+	return 304 / 396;
+}
+
+/**
+ * Tamanho da foto dentro do quadro, em % do quadro, para um zoom.
+ *
+ * Zoom 1 = a foto cobre o quadro inteiro (o mesmo que "object-fit: cover").
+ *
+ * @return array{wp: float, hp: float}
+ */
+function tm_card_photo_geom( $img_w, $img_h, $z ) {
+	$fa = tm_card_photo_ratio();
+	$a  = max( 1, (int) $img_w ) / max( 1, (int) $img_h );
+
+	if ( $a >= $fa ) {
+		$hp = 100 * $z;
+		$wp = $hp * $a / $fa;
+	} else {
+		$wp = 100 * $z;
+		$hp = $wp * $fa / $a;
+	}
+
+	return array( 'wp' => $wp, 'hp' => $hp );
+}
+
+/**
+ * Enquadramento permitido: zoom de 1 a 3 e posição que nunca deixa faixa vazia no quadro.
+ *
+ * @param float $z Zoom (1 = cobre o quadro).
+ * @param float $u Ponto da foto (0 a 1, da esquerda para a direita) que fica no centro do quadro.
+ * @param float $v Ponto da foto (0 a 1, de cima para baixo) que fica no centro do quadro.
+ * @return array{z: float, u: float, v: float}
+ */
+function tm_card_photo_clamp( $img_w, $img_h, $z, $u, $v ) {
+	$z = min( 3.0, max( 1.0, (float) $z ) );
+	$g = tm_card_photo_geom( $img_w, $img_h, $z );
+
+	$mx = 50 / $g['wp'];
+	$my = 50 / $g['hp'];
+
+	return array(
+		'z' => round( $z, 3 ),
+		'u' => round( min( 1 - $mx, max( $mx, (float) $u ) ), 4 ),
+		'v' => round( min( 1 - $my, max( $my, (float) $v ) ), 4 ),
+	);
+}
+
+/** O estilo que posiciona a foto no quadro, conforme o enquadramento. */
+function tm_card_photo_style( $img_w, $img_h, $ajuste ) {
+	$c = tm_card_photo_clamp(
+		$img_w,
+		$img_h,
+		isset( $ajuste['z'] ) ? $ajuste['z'] : 1,
+		isset( $ajuste['u'] ) ? $ajuste['u'] : 0.5,
+		isset( $ajuste['v'] ) ? $ajuste['v'] : 0.5
+	);
+	$g = tm_card_photo_geom( $img_w, $img_h, $c['z'] );
+
+	return sprintf(
+		'position:absolute;max-width:none;object-fit:fill;left:%.3F%%;top:%.3F%%;width:%.3F%%;height:%.3F%%',
+		50 - $c['u'] * $g['wp'],
+		50 - $c['v'] * $g['hp'],
+		$g['wp'],
+		$g['hp']
+	);
+}
+
+/** O enquadramento guardado no cadastro do cartão, ou array() se ninguém ajustou. */
+function tm_card_photo_adjust( $dados ) {
+	if ( empty( $dados['foto_ajuste'] ) || ! is_array( $dados['foto_ajuste'] ) ) {
+		return array();
+	}
+
+	$a = $dados['foto_ajuste'];
+
+	return array(
+		'z' => isset( $a['z'] ) ? (float) $a['z'] : 1.0,
+		'u' => isset( $a['u'] ) ? (float) $a['u'] : 0.5,
+		'v' => isset( $a['v'] ) ? (float) $a['v'] : 0.5,
+	);
 }
 
 /** Endereço que o QR do verso abre. */
@@ -414,9 +532,18 @@ function tm_card_campo( $rotulo, $valor, $classe_valor = '', $limite = 0, $class
  * com o nome do documento.
  */
 function tm_card_front( $card, $vazado = null ) {
-	$foto = $card['foto']
-		? sprintf( '<img src="%s" alt="" />', esc_url( $card['foto'] ) )
-		: tm_card_photo_placeholder();
+	if ( $card['foto'] && ! empty( $card['foto_ajuste'] ) && ! empty( $card['foto_w'] ) ) {
+		// Enquadrada à mão: a foto é posicionada dentro do quadro (zoom e deslocamento).
+		$foto = sprintf(
+			'<img src="%s" alt="" style="%s" />',
+			esc_url( $card['foto'] ),
+			esc_attr( tm_card_photo_style( $card['foto_w'], $card['foto_h'], $card['foto_ajuste'] ) )
+		);
+	} elseif ( $card['foto'] ) {
+		$foto = sprintf( '<img src="%s" alt="" />', esc_url( $card['foto'] ) );
+	} else {
+		$foto = tm_card_photo_placeholder();
+	}
 
 	ob_start();
 	?>
