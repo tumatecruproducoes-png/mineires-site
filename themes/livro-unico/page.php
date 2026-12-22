@@ -26,7 +26,8 @@ get_header();
 			</div>
 		<?php endif; ?>
 
-		<div class="lu-wrap lu-wrap--narrow lu-section" style="padding-top:0">
+		<?php // Carrinho, pagamento e conta usam a largura do site; texto corrido fica na coluna estreita. ?>
+		<div class="lu-wrap<?php echo ( lu_has_woo() && ( is_cart() || is_checkout() || is_account_page() ) ) ? '' : ' lu-wrap--narrow'; ?> lu-section" style="padding-top:0">
 			<div class="lu-entry-content">
 				<?php
 				the_content();

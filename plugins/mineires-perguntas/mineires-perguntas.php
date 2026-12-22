@@ -3,7 +3,7 @@
  * Plugin Name: Dicionário Mineirês — importar perguntas
  * Plugin URI:  https://dicionariomineires.com.br
  * Description: Põe perguntas de uma planilha dentro do teste, de uma vez, e deixa cada uma editável no painel como qualquer outra. A planilha é enviada pela própria tela do painel. Tem inspeção da estrutura, ensaio com uma pergunta só, importação em lotes e desfazer.
- * Version:     1.1.1
+ * Version:     1.2.0
  * Update URI:        https://github.com/tumatecruproducoes-png/mineires-site
  * Author:      Paulo Araújo
  * License:     GPL-2.0-or-later
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 // Atualizações automáticas pelo GitHub (ver LEIA-ME do repositório).
 require_once plugin_dir_path( __FILE__ ) . 'atualizador-github.php';
 
-define( 'MNP_VERSAO', '1.1.1' );
+define( 'MNP_VERSAO', '1.2.0' );
 define( 'MNP_ARQUIVO', __FILE__ );
 define( 'MNP_DIR', plugin_dir_path( __FILE__ ) );
 

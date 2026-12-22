@@ -117,15 +117,15 @@ function tm_settings_page() {
 				<tr>
 					<th scope="row"><label for="tm_intro"><?php esc_html_e( 'Texto de apresentação', 'teste-mineires' ); ?></label></th>
 					<td>
-						<textarea name="tm_intro" id="tm_intro" rows="10" class="large-text"><?php echo esc_textarea( tm_opt( 'tm_intro', '' ) ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'Cada linha em branco vira um parágrafo.', 'teste-mineires' ); ?></p>
+						<textarea name="tm_intro" id="tm_intro" rows="10" class="large-text"><?php echo esc_textarea( tm_intro_modelo() ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Cada linha em branco vira um parágrafo. Use {perguntas}, {segundos}, {acertos}, {preco} e {anos}: o site troca pelos valores certos sozinho. Para voltar ao texto padrão, apague tudo e salve.', 'teste-mineires' ); ?></p>
 					</td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="tm_disclaimer"><?php esc_html_e( 'Aviso no rodapé do formulário', 'teste-mineires' ); ?></label></th>
 					<td>
-						<textarea name="tm_disclaimer" id="tm_disclaimer" rows="3" class="large-text"><?php echo esc_textarea( tm_opt( 'tm_disclaimer', '' ) ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'Deixa claro que o cartão é uma brincadeira e que a taxa cobre impressão e entrega. Recomendado manter.', 'teste-mineires' ); ?></p>
+						<textarea name="tm_disclaimer" id="tm_disclaimer" rows="3" class="large-text"><?php echo esc_textarea( tm_disclaimer_modelo() ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Deixa claro que o cartão é uma brincadeira e quanto custa. Aceita {preco}, que vem do produto na loja. Recomendado manter.', 'teste-mineires' ); ?></p>
 					</td>
 				</tr>
 			</table>
@@ -192,7 +192,7 @@ function tm_settings_page() {
 								);
 								?>
 							</p>
-							<?php if ( tm_combo_preco() > 0 && ! tm_combo_ativo() ) : ?>
+							<?php if ( tm_combo_preco() > 0 && ! tm_combo_preco_ok() ) : ?>
 								<p class="description" style="color:#b32d2e;font-weight:600">
 									<?php esc_html_e( 'O preço do combo tem de ser menor que a soma dos dois, senão a oferta não aparece.', 'teste-mineires' ); ?>
 								</p>
@@ -642,7 +642,9 @@ function tm_vitrine_diagnostico() {
 			__( 'Oferta dos dois juntos', 'teste-mineires' ),
 			tm_combo_ativo()
 				? __( 'No ar.', 'teste-mineires' )
-				: __( 'Opcional: sem um preço de combo menor que a soma, a vitrine mostra só duas ofertas.', 'teste-mineires' ),
+				: ( tm_combo_preco_ok()
+					? __( 'Escondida: o livro ou o cartão está sem estoque.', 'teste-mineires' )
+					: __( 'Opcional: sem um preço de combo menor que a soma, a vitrine mostra só duas ofertas.', 'teste-mineires' ) ),
 		),
 	);
 

@@ -38,7 +38,7 @@
 }
 
 .tmv__titulo {
-	margin: 0 0 .4rem;
+	margin: 0 0 1.8rem;
 	font-family: var(--lu-serif, Georgia, "Times New Roman", serif);
 	font-size: 1.9rem;
 	line-height: 1.2;
@@ -46,16 +46,17 @@
 }
 
 .tmv__sub {
-	margin: 0 auto 1.8rem;
+	margin: -1.2rem auto 1.8rem;
 	max-width: 60ch;
 	text-align: center;
 	color: var(--tmv-suave);
 }
 
 .tmv__grade {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-	gap: 20px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 24px 20px;
 	align-items: stretch;
 }
 
@@ -64,7 +65,9 @@
 .tmv-oferta {
 	position: relative;
 	display: flex;
+	flex: 1 1 260px;
 	flex-direction: column;
+	max-width: 380px;
 	padding: 22px 22px 24px;
 	border: 1px solid var(--tmv-linha);
 	border-radius: var(--tmv-raio);
@@ -93,18 +96,17 @@
 	white-space: nowrap;
 }
 
+/* a mesma altura nas três: nome, texto e botão ficam na mesma linha */
 .tmv-oferta__foto {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 230px;
 	margin: 0 0 16px;
-	text-align: center;
 	line-height: 0;
 }
 
-.tmv-oferta__foto--dupla {
-	display: flex;
-	align-items: flex-end;
-	justify-content: center;
-	gap: 12px;
-}
+.tmv-oferta__foto--dupla { gap: 14px; }
 
 .tmv-oferta__foto--dupla .tmv-oferta__img {
 	max-height: 130px;
@@ -114,7 +116,7 @@
 .tmv-oferta__img {
 	width: auto;
 	max-width: 100%;
-	max-height: 190px;
+	max-height: 215px;
 	height: auto;
 	border-radius: calc(var(--tmv-raio) - 2px);
 }
@@ -128,7 +130,7 @@
  */
 .tmv-cartao {
 	position: relative;
-	width: min(100%, 290px);
+	width: min(100%, 264px);
 	margin-inline: auto;
 	/* a folga em cima e embaixo é por causa da inclinação: um retângulo
 	   torto ocupa mais altura do que a caixa dele diz */
@@ -179,6 +181,7 @@
 
 .tmv-oferta__preco {
 	margin: auto 0 1.1rem;
+	font-variant-numeric: lining-nums;
 	font-size: 1.3rem;
 	font-weight: 700;
 	line-height: 1.3;
@@ -211,6 +214,9 @@
 }
 
 .tmv-bt:hover { background: var(--tmv-cor-esc); color: #fff; }
+/* esgotado: leva para a página do livro, sem prometer compra */
+.tmv-bt--linha { background: transparent; color: var(--tmv-cor-esc); box-shadow: inset 0 0 0 1.5px var(--tmv-cor); }
+.tmv-bt--linha:hover { background: var(--tmv-claro); color: var(--tmv-cor-esc); }
 .tmv-bt--destaque { background: var(--tmv-vermelho); }
 .tmv-bt--destaque:hover { background: #8e1c20; }
 
@@ -225,19 +231,7 @@
 @media (max-width: 600px) {
 	.tmv__titulo { font-size: 1.55rem; }
 	.tmv-oferta { padding: 20px 18px 22px; }
-	.tmv-oferta__foto--dupla {
-	display: flex;
-	align-items: flex-end;
-	justify-content: center;
-	gap: 12px;
-}
-
-.tmv-oferta__foto--dupla .tmv-oferta__img {
-	max-height: 130px;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, .08), 0 12px 24px -16px rgba(0, 0, 0, .5);
-}
-
-.tmv-oferta__img { max-height: 150px; }
+	.tmv-oferta__foto { height: auto; }
 }
 
 @media print {

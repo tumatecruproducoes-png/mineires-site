@@ -1,13 +1,15 @@
 <?php
 /**
- * Rodapé — apenas as redes sociais do autor.
+ * Rodapé — redes sociais do autor e dados da empresa.
  *
  * @package LivroUnico
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$lu_social = lu_social_links();
+$lu_social  = lu_social_links();
+$lu_empresa = lu_dados_empresa();
+$lu_links   = lu_links_rodape();
 ?>
 
 <?php $lu_book = lu_book_data(); ?>
@@ -24,7 +26,7 @@ $lu_social = lu_social_links();
 	</div>
 <?php endif; ?>
 
-<footer class="lu-footer<?php echo $lu_social ? '' : ' lu-footer--plain'; ?>" id="lu-footer">
+<footer class="lu-footer<?php echo ( $lu_social || $lu_empresa || $lu_links ) ? '' : ' lu-footer--plain'; ?>" id="lu-footer">
 	<div class="lu-wrap">
 		<?php if ( $lu_social ) : ?>
 			<ul class="lu-social">
@@ -37,6 +39,16 @@ $lu_social = lu_social_links();
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+		<?php if ( $lu_links ) : ?>
+			<ul class="lu-footer__links">
+				<?php foreach ( $lu_links as $lu_url => $lu_texto ) : ?>
+					<li><a href="<?php echo esc_url( $lu_url, array( 'http', 'https', 'mailto', 'tel' ) ); ?>"><?php echo esc_html( $lu_texto ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<?php foreach ( $lu_empresa as $lu_linha ) : ?>
+			<p class="lu-footer__empresa"><?php echo '<span>' . implode( '</span><span>', array_map( 'esc_html', $lu_linha ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+		<?php endforeach; ?>
 		<p class="lu-footer__copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?></p>
 	</div>
 </footer>

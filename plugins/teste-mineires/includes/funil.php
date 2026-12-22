@@ -315,21 +315,15 @@ function tm_landing_shortcode() {
 				<div class="tml-oferta__item">
 					<h3><?php esc_html_e( 'Carteira de Identidade Mineira', 'teste-mineires' ); ?></h3>
 					<p class="tml-preco"><?php echo esc_html( $preco ); ?></p>
-					<p><?php echo esc_html( sprintf( /* translators: %d: anos */ _n( 'Impressa e plastificada, válida por %d ano. Já inclui a impressão; o frete é calculado no pedido.', 'Impressa e plastificada, válida por %d anos. Já inclui a impressão; o frete é calculado no pedido.', $anos, 'teste-mineires' ), $anos ) ); ?></p>
+					<p><?php echo esc_html( sprintf( /* translators: %d: anos */ _n( 'Impressa e plastificada, válida por %d ano. O frete é calculado no pedido.', 'Impressa e plastificada, válida por %d anos. O frete é calculado no pedido.', $anos, 'teste-mineires' ), $anos ) ); ?></p>
 				</div>
 				<?php if ( $combo && $livro ) : ?>
 				<div class="tml-oferta__item tml-oferta__item--destaque">
-					<span class="tml-selo"><?php esc_html_e( 'Mais pedido', 'teste-mineires' ); ?></span>
+					<span class="tml-selo"><?php echo esc_html( sprintf( /* translators: %s: valor da economia */ __( 'Economize %s', 'teste-mineires' ), tm_preco_simples( tm_combo_economia() ) ) ); ?></span>
 					<h3><?php echo esc_html( sprintf( /* translators: %s: livro */ __( 'A carteira + %s', 'teste-mineires' ), $livro->get_name() ) ); ?></h3>
 					<p class="tml-preco"><?php echo esc_html( wp_strip_all_tags( wc_price( tm_combo_preco() ) ) ); ?></p>
 					<p>
-						<?php
-						echo esc_html( sprintf(
-							/* translators: %s: valor da economia */
-							__( 'Os dois no mesmo pedido, com um frete só. Você economiza %s. A oferta aparece logo depois que você passar na prova.', 'teste-mineires' ),
-							wp_strip_all_tags( wc_price( tm_combo_cheio() - tm_combo_preco() ) )
-						) );
-						?>
+						<?php esc_html_e( 'Os dois no mesmo pedido, com um frete só. A oferta aparece logo que você passar na prova.', 'teste-mineires' ); ?>
 					</p>
 				</div>
 				<?php endif; ?>
@@ -391,6 +385,25 @@ function tm_landing_shortcode() {
 	return ob_get_clean();
 }
 add_shortcode( 'uai_card_landing', 'tm_landing_shortcode' );
+
+/**
+ * Descrição das páginas do cartão no Google e no WhatsApp.
+ *
+ * O texto delas vem de atalho, então o tema não teria o que ler.
+ */
+function tm_seo_descricao( $descricao ) {
+	if ( tm_is_landing_page() || tm_is_quiz_page() ) {
+		return sprintf(
+			/* translators: 1: perguntas, 2: acertos */
+			__( 'Cê é mineiro? Então prova. Acerte %2$d de %1$d perguntas sobre Minas e receba em casa a sua Carteira de Identidade Mineira, com seu nome e sua foto.', 'teste-mineires' ),
+			tm_total_questions(),
+			tm_pass_mark()
+		);
+	}
+
+	return $descricao;
+}
+add_filter( 'lu_seo_descricao', 'tm_seo_descricao' );
 
 /* -------------------------------------------------------------------------
  * 3. Depois da prova: a oferta dos dois juntos

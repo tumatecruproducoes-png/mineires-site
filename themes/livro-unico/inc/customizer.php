@@ -231,6 +231,37 @@ function lu_customize_register( $wp_customize ) {
 	) );
 
 	/* ---------------------------------------------------------------
+	 * 6. Dados da empresa (rodapé)
+	 * ------------------------------------------------------------ */
+	$wp_customize->add_section( 'lu_empresa', array(
+		'title'       => __( '6. Dados da empresa (rodapé)', 'livro-unico' ),
+		'panel'       => 'lu_panel',
+		'priority'    => 200,
+		'description' => __( 'Loja virtual precisa mostrar quem vende: nome, CNPJ ou CPF, endereço e contato (Decreto 7.962/2013). O que ficar em branco não aparece.', 'livro-unico' ),
+	) );
+
+	$empresa = array(
+		'lu_emp_nome'     => array( __( 'Razão social ou nome completo', 'livro-unico' ), 'text', 'lu_sanitize_text' ),
+		'lu_emp_cnpj'     => array( __( 'CNPJ ou CPF', 'livro-unico' ), 'text', 'lu_sanitize_text' ),
+		'lu_emp_endereco' => array( __( 'Endereço', 'livro-unico' ), 'text', 'lu_sanitize_text' ),
+		'lu_emp_email'    => array( __( 'E-mail de atendimento', 'livro-unico' ), 'email', 'sanitize_email' ),
+		'lu_emp_fone'     => array( __( 'Telefone ou WhatsApp', 'livro-unico' ), 'text', 'lu_sanitize_text' ),
+		'lu_emp_termos'   => array( __( 'Página de termos', 'livro-unico' ), 'dropdown-pages', 'absint' ),
+	);
+
+	foreach ( $empresa as $key => $campo ) {
+		$wp_customize->add_setting( $key, array(
+			'default'           => 'dropdown-pages' === $campo[1] ? 0 : '',
+			'sanitize_callback' => $campo[2],
+		) );
+		$wp_customize->add_control( $key, array(
+			'label'   => $campo[0],
+			'section' => 'lu_empresa',
+			'type'    => $campo[1],
+		) );
+	}
+
+	/* ---------------------------------------------------------------
 	 * 5. Aparência
 	 * ------------------------------------------------------------ */
 	$wp_customize->add_section( 'lu_style', array(

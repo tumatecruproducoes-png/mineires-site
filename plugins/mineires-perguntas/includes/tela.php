@@ -251,10 +251,10 @@ function mnp_avisos() {
 
 	} elseif ( 'voltou_plugin' === $aviso ) {
 		$tipo = 'notice-warning';
-		$texto = __( 'Apaguei a planilha enviada. Voltamos para a de exemplo, que vem dentro do plugin.', 'mineires-perguntas' );
+		$texto = __( 'Apaguei a planilha do site. As perguntas já importadas continuam no teste.', 'mineires-perguntas' );
 
 	} elseif ( 'ja_era_do_plugin' === $aviso ) {
-		$texto = __( 'Já estava usando a planilha de exemplo do plugin.', 'mineires-perguntas' );
+		$texto = __( 'Não havia planilha enviada para apagar.', 'mineires-perguntas' );
 
 	} elseif ( 'salvo' === $aviso ) {
 		$texto = __( 'Ajustes salvos.', 'mineires-perguntas' );
@@ -345,8 +345,8 @@ function mnp_pagina() {
 					<strong><?php esc_html_e( 'Usando a planilha que você enviou:', 'mineires-perguntas' ); ?></strong>
 					<code><?php echo esc_html( $nome_envio ? $nome_envio : basename( $enviada ) ); ?></code>
 				<?php else : ?>
-					<strong><?php esc_html_e( 'Usando a planilha de exemplo que vem no plugin.', 'mineires-perguntas' ); ?></strong>
-					<?php esc_html_e( 'Envie a sua abaixo para trocar.', 'mineires-perguntas' ); ?>
+					<strong><?php esc_html_e( 'Nenhuma planilha enviada.', 'mineires-perguntas' ); ?></strong>
+					<?php esc_html_e( 'Envie a sua abaixo para importar perguntas novas.', 'mineires-perguntas' ); ?>
 				<?php endif; ?>
 			</p>
 
@@ -374,8 +374,8 @@ function mnp_pagina() {
 
 			<?php if ( $enviada ) : ?>
 				<p class="description">
-					<?php esc_html_e( 'Enviar outra troca esta. Para voltar à de exemplo:', 'mineires-perguntas' ); ?>
-					<?php mnp_botao( 'usar_do_plugin', __( 'descartar a planilha enviada', 'mineires-perguntas' ), 'button-link' ); ?>
+					<?php esc_html_e( 'Enviar outra troca esta. Terminou de importar? Apague a planilha do site:', 'mineires-perguntas' ); ?>
+					<?php mnp_botao( 'usar_do_plugin', __( 'apagar a planilha enviada', 'mineires-perguntas' ), 'button-link' ); ?>
 				</p>
 			<?php endif; ?>
 		</div>

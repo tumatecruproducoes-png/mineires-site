@@ -47,8 +47,20 @@ function tm_combo_cheio() {
 	return (float) $livro->get_price() + (float) $cartao->get_price();
 }
 
-/** O combo está valendo? Precisa de um preço que seja menor que a soma. */
+/** O combo está valendo? Precisa de um preço menor que a soma e dos dois em estoque. */
 function tm_combo_ativo() {
+	return tm_combo_preco_ok() && tm_tem_estoque( tm_book_id() ) && tm_tem_estoque( tm_card_product_id() );
+}
+
+/** Dá para comprar esse produto agora? */
+function tm_tem_estoque( $product_id ) {
+	$produto = $product_id ? wc_get_product( $product_id ) : null;
+
+	return $produto && $produto->is_in_stock();
+}
+
+/** O preço do combo é menor que a soma dos dois? */
+function tm_combo_preco_ok() {
 	$preco = tm_combo_preco();
 	$cheio = tm_combo_cheio();
 
@@ -285,7 +297,7 @@ function tm_vitrine_oferta( $oferta ) {
 				<?php echo wp_kses_post( $oferta['preco'] ); ?>
 			</p>
 
-			<a class="tmv-bt<?php echo ! empty( $oferta['destaque'] ) ? ' tmv-bt--destaque' : ''; ?>"
+			<a class="tmv-bt<?php echo ! empty( $oferta['destaque'] ) ? ' tmv-bt--destaque' : ''; ?><?php echo ! empty( $oferta['apagado'] ) ? ' tmv-bt--linha' : ''; ?>"
 				href="<?php echo esc_url( $oferta['link'] ); ?>">
 				<?php echo esc_html( $oferta['botao'] ); ?>
 			</a>
@@ -324,6 +336,7 @@ function tm_vitrine_shortcode( $atts ) {
 
 	$aprovado = tm_visitor_approved();
 	$economia = tm_combo_economia();
+	$tem_livro = tm_tem_estoque( tm_book_id() );
 
 	/* ---------------------------------------------------------- livro */
 	$ofertas = array();
@@ -331,10 +344,12 @@ function tm_vitrine_shortcode( $atts ) {
 	$ofertas[] = array(
 		'produto' => $livro,
 		'titulo'  => $livro->get_name(),
-		'texto'   => __( 'Mais de 500 expressões do dialeto mais querido do Brasil.', 'teste-mineires' ),
+		'texto'   => __( 'Mais de 600 expressões do dialeto mais querido do Brasil.', 'teste-mineires' ),
 		'preco'   => $livro->get_price_html(),
-		'botao'   => __( 'Comprar o livro', 'teste-mineires' ),
-		'link'    => $livro->add_to_cart_url(),
+		'botao'   => $tem_livro ? __( 'Comprar o livro', 'teste-mineires' ) : __( 'Ver o livro', 'teste-mineires' ),
+		'link'    => $tem_livro ? $livro->add_to_cart_url() : get_permalink( $livro->get_id() ),
+		'nota'    => $tem_livro ? __( 'Envio para todo o Brasil.', 'teste-mineires' ) : __( 'Esgotado no momento.', 'teste-mineires' ),
+		'apagado' => ! $tem_livro,
 	);
 
 	/* --------------------------------------------------------- cartão */
@@ -351,7 +366,7 @@ function tm_vitrine_shortcode( $atts ) {
 			? __( 'Você já passou no teste.', 'teste-mineires' )
 			: sprintf(
 				/* translators: 1: perguntas, 2: acertos */
-				__( 'Só para quem passa no teste: %1$d perguntas, %2$d acertos.', 'teste-mineires' ),
+				__( 'Para quem acertar %2$d de %1$d no teste.', 'teste-mineires' ),
 				(int) tm_total_questions(),
 				(int) tm_pass_mark()
 			),

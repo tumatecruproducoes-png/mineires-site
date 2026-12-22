@@ -161,6 +161,28 @@ function lu_woo_styles( $styles ) {
 }
 add_filter( 'woocommerce_enqueue_styles', 'lu_woo_styles' );
 
+/**
+ * Fora da loja (home, formulários, textos), o visitante não precisa do CSS nem dos
+ * scripts do WooCommerce. O de origem do pedido fica: ele registra de onde a visita veio.
+ */
+function lu_woo_so_na_loja() {
+	if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() || ! apply_filters( 'lu_woo_leve', true ) ) {
+		return;
+	}
+
+	$post = is_singular() ? get_post() : null;
+
+	// Página com bloco ou atalho da loja no texto continua com tudo.
+	if ( $post && preg_match( '/<!-- wp:woocommerce\/|\[(products?|woocommerce_|add_to_cart|sale_products|featured_products|recent_products|best_selling)/', (string) $post->post_content ) ) {
+		return;
+	}
+
+	wp_dequeue_style( 'woocommerce-general' );
+	wp_dequeue_script( 'wc-add-to-cart' );
+	wp_dequeue_script( 'woocommerce' );
+}
+add_action( 'wp_enqueue_scripts', 'lu_woo_so_na_loja', 99 );
+
 /** Volta para a home, e não para a loja, no botão "continuar comprando". */
 function lu_continue_shopping_url( $url ) {
 	return home_url( '/' );

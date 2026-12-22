@@ -13,11 +13,13 @@ ative. Depois vá em **Ferramentas → Importar perguntas**.
 
 Você envia a sua pela própria tela, em **Ferramentas → Importar perguntas**,
 no passo 1: escolha o arquivo `.csv` e clique em **Enviar planilha**. Ela
-substitui a anterior, e um botão devolve a de exemplo quando você quiser.
+substitui a anterior, e um botão apaga a planilha do site quando terminar.
 
-O plugin já vem com duas: `perguntas-mineires.csv`, de exemplo, com 140
-perguntas, e `modelo-perguntas.csv`, só com o cabeçalho e duas linhas para
-você copiar. Abrem no Excel, no Google Planilhas ou no Numbers. Colunas:
+O plugin traz só o `modelo-perguntas.csv`, com o cabeçalho e duas linhas de
+mentira para você copiar. Abre no Excel, no Google Planilhas ou no Numbers.
+
+> Não ponha planilha de verdade dentro da pasta do plugin nem no GitHub: ela
+> tem o gabarito, e os dois lugares são públicos. Colunas:
 
 | coluna | o que é |
 |---|---|
@@ -81,16 +83,8 @@ por ele — o que você escreveu à mão não é tocado.
 
 Terminada a importação, pode desativar e apagar o plugin. As perguntas ficam.
 
-## Sobre o gabarito
+## Histórico
 
-Nas perguntas como foram escritas, as respostas certas estavam quase todas
-na mesma letra — 75 na B no primeiro lote, e todas as 40 do segundo na A.
-Quem marcasse sempre a mesma letra passava sem saber nada do assunto.
-
-A ordem das alternativas de cada pergunta foi sorteada. As frases são as
-mesmas, só mudou a posição. O gabarito das 140 ficou 37 A, 34 B, 33 C e
-36 D.
-
-As 40 perguntas do segundo lote vieram sem explicação, então a coluna
-`justificativa` delas está vazia. O teste funciona assim mesmo; se quiser
-preencher, dá para fazer na planilha ou depois, no painel.
+- **1.2.0** — A planilha com as 140 perguntas e o gabarito saiu do plugin: qualquer
+  pessoa conseguia baixá-la pelo endereço da pasta. As perguntas já importadas
+  continuam no teste, porque ficam no banco de dados do site.

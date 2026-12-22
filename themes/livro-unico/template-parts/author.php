@@ -25,7 +25,7 @@ if ( ! $name && ! $bio ) {
 
 		<div class="lu-author__photo">
 			<?php if ( $photo ) : ?>
-				<img src="<?php echo esc_url( $photo ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy" />
+				<img src="<?php echo esc_url( lu_webp_url( $photo ) ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy" />
 			<?php endif; ?>
 		</div>
 

@@ -117,7 +117,7 @@ Tudo isso muda em **Teste de compra → Configurações**, junto com os textos d
 página: título, linha do selo, texto de apresentação e o aviso do rodapé.
 
 > **Sobre o aviso do rodapé:** ele diz, em letras miúdas, que o UAI Card é um
-> documento afetivo, sem valor legal, e que a taxa cobre impressão e entrega.
+> documento afetivo, sem valor legal, e quanto custa a emissão.
 > Como a página cita uma secretaria e uma MP que não existem — e cobra por um
 > produto —, essa linha é o que separa a brincadeira de uma propaganda
 > enganosa. Dá para reescrever com as suas palavras; recomendo não apagar.
@@ -529,6 +529,13 @@ teste-mineires/
 
 ## Histórico
 
+- **1.25.0** — Textos e loja sem contradição. A apresentação da prova ficou mais curta e o
+  preço vem do produto na loja (marcadores `{perguntas}`, `{segundos}`, `{acertos}`, `{preco}`
+  e `{anos}` nas Configurações); quem escreveu o próprio texto continua com ele. Livro
+  esgotado: a vitrine troca "Comprar o livro" por "Ver o livro" e esconde a oferta dos dois
+  juntos. "Mais de 600 expressões", como na capa. Aviso de privacidade no cadastro. Página
+  de entrada com um título só, passos alinhados e mais larga no computador. Fotos da vitrine
+  na mesma altura.
 - **1.24.0** — A foto pode ser ajustada dentro do quadro do cartão. Na fila de impressão,
   clique na miniatura (**Ajustar**), arraste para mover, amplie até 3× e salve. O recorte
   fica guardado por cartão e vale em todo lugar onde o cartão aparece. O arquivo original

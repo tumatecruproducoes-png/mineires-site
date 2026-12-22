@@ -51,7 +51,7 @@ $book = lu_book_data();
 
 				<?php if ( ! empty( $form['aside'] ) ) : ?>
 					<div class="lu-aside__box">
-						<h3><?php esc_html_e( 'Como funciona', 'livro-unico' ); ?></h3>
+						<h2 class="lu-aside__titulo"><?php esc_html_e( 'Como funciona', 'livro-unico' ); ?></h2>
 						<ul class="lu-aside__list">
 							<?php foreach ( $form['aside'] as $item ) : ?>
 								<li><?php lu_icon( 'check' ); ?><span><?php echo esc_html( $item ); ?></span></li>
@@ -62,7 +62,7 @@ $book = lu_book_data();
 
 				<?php if ( $book['exists'] ) : ?>
 					<div class="lu-aside__box">
-						<h3><?php esc_html_e( 'O livro', 'livro-unico' ); ?></h3>
+						<h2 class="lu-aside__titulo"><?php esc_html_e( 'O livro', 'livro-unico' ); ?></h2>
 						<a class="lu-aside__book" href="<?php echo esc_url( $book['url'] ); ?>">
 							<?php echo wp_kses_post( $book['cover'] ); ?>
 							<span class="lu-aside__book-info">
@@ -72,7 +72,7 @@ $book = lu_book_data();
 						</a>
 						<p style="margin-top:1.1rem">
 							<a class="lu-btn lu-btn--sm lu-btn--block" href="<?php echo esc_url( $book['url'] ); ?>">
-								<?php echo esc_html( lu_get_option( 'lu_cta_label', __( 'Comprar o livro', 'livro-unico' ) ) ); ?>
+								<?php echo esc_html( lu_cta_texto() ); ?>
 							</a>
 						</p>
 					</div>
@@ -83,7 +83,7 @@ $book = lu_book_data();
 				if ( $mail ) :
 					?>
 					<div class="lu-aside__box">
-						<h3><?php esc_html_e( 'Prefere falar direto?', 'livro-unico' ); ?></h3>
+						<h2 class="lu-aside__titulo"><?php esc_html_e( 'Prefere falar direto?', 'livro-unico' ); ?></h2>
 						<ul class="lu-aside__list">
 							<li>
 								<?php lu_icon( 'mail' ); ?>

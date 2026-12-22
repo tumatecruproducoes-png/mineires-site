@@ -55,7 +55,7 @@ $lu_book = lu_book_data();
 
 			<?php if ( $lu_book['exists'] ) : ?>
 				<a class="lu-btn lu-btn--sm" href="<?php echo esc_url( $lu_book['url'] ); ?>">
-					<?php echo esc_html( lu_get_option( 'lu_cta_label', __( 'Comprar o livro', 'livro-unico' ) ) ); ?>
+					<?php echo esc_html( lu_cta_texto() ); ?>
 				</a>
 			<?php endif; ?>
 		</nav>

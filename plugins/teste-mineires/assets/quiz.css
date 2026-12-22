@@ -104,11 +104,14 @@ body.tm-pagina-teste .tm-quiz .tm-card h2,
 	flex-wrap: wrap;
 	gap: .5rem 1.4rem;
 	padding-bottom: 0;
-	margin-bottom: .4rem;
+	margin: 1.1rem 0 .4rem;
 	font-size: .86rem;
 	color: var(--tm-muted);
 }
 .tm-rules strong { color: var(--tm-deep); font-size: 1rem; }
+
+.tm-privacidade a { color: inherit; text-decoration: underline; }
+.tm-privacidade + .tm-disclaimer { margin-top: .5rem; }
 
 /* ---- formulário ---- */
 

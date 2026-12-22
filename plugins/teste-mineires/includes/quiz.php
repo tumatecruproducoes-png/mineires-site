@@ -46,6 +46,10 @@ function tm_body_class( $classes ) {
 		$classes[] = 'tm-pagina-teste';
 	}
 
+	if ( tm_is_landing_page() ) {
+		$classes[] = 'tm-pagina-entrada';
+	}
+
 	return $classes;
 }
 add_filter( 'body_class', 'tm_body_class' );
@@ -285,7 +289,7 @@ function tm_shortcode() {
 				<h2><?php echo esc_html( tm_opt( 'tm_title', __( 'Requerimento do UAI Card', 'teste-mineires' ) ) ); ?></h2>
 
 				<div class="tm-prose">
-					<?php echo wpautop( wp_kses_post( tm_opt( 'tm_intro', tm_default_intro() ) ) ); ?>
+					<?php echo wpautop( wp_kses_post( tm_preencher_texto( tm_intro_modelo() ) ) ); ?>
 				</div>
 
 				<div class="tm-rules">
@@ -310,7 +314,8 @@ function tm_shortcode() {
 						<span data-label><?php esc_html_e( 'Enviar cadastro e iniciar a prova', 'teste-mineires' ); ?></span>
 					</button>
 
-					<p class="tm-disclaimer"><?php echo wp_kses_post( tm_opt( 'tm_disclaimer', tm_default_disclaimer() ) ); ?></p>
+					<?php echo tm_aviso_privacidade(); // phpcs:ignore WordPress.Security.EscapingOutput ?>
+					<p class="tm-disclaimer"><?php echo wp_kses_post( tm_preencher_texto( tm_disclaimer_modelo() ) ); ?></p>
 				</form>
 			</div>
 
@@ -344,30 +349,95 @@ function tm_shortcode() {
 }
 add_shortcode( 'teste_compra', 'tm_shortcode' );
 
-/** Texto de apresentação padrão. */
+/* Textos da apresentação.
+ *
+ * Os números e o preço entram por marcadores, para o texto nunca contradizer a
+ * prova nem a loja: {perguntas} {segundos} {acertos} {preco} {anos}.
+ */
+
+/** Texto de apresentação padrão (com marcadores). */
 function tm_default_intro() {
-	// Os números vêm das configurações (Perguntas por teste, Segundos por pergunta, Acertos para passar),
-	// para o texto nunca contradizer a prova.
-	return sprintf(
-		__(
-		'O UAI Card é concedido a todos aqueles que moram em Minas Gerais há mais de 5 anos, têm residência fixa, parentes mineiros, entre outros atributos comportamentais.
+	return __(
+		'Mora em Minas há mais de 5 anos? Então cê pode requerer o UAI Card, a carteira de quem é mineiro de verdade.
 
-Além disso, é necessário ser aprovado na prova teórica, com %1$d questões sobre Minas Gerais. As questões são sorteadas na hora, de um banco que muda a cada edital, e cada uma tem %2$d segundos de resposta. Não há como voltar, pular ou consultar: quem sabe, sabe. São necessários %3$d acertos para a aprovação.
+Mas primeiro tem a prova. As questões são sorteadas na hora e não dá para voltar, pular nem consultar: quem sabe, sabe.
 
-Aprovado, o cidadão pode emitir o seu UAI Card provisório, com validade de 2 anos, pagando a taxa de emissão de R$ 9,72 para receber o cartão no endereço informado. Depois disso, poderá requerer o UAI Card definitivo na prova presencial.
-
-Antes das questões, o candidato deve preencher o cadastro abaixo.',
+Quem passa pode emitir o cartão provisório, válido por {anos} anos. A emissão custa {preco}, mais o frete.',
 		'teste-mineires'
-		),
-		tm_total_questions(),
-		tm_seconds_per_question(),
-		tm_pass_mark()
 	);
 }
 
-/** Aviso obrigatório no rodapé do formulário. */
+/** Aviso obrigatório no rodapé do formulário (com marcadores). */
 function tm_default_disclaimer() {
-	return __( 'O UAI Card é um documento afetivo, sem valor legal ou oficial. A taxa de R$ 9,72 cobre a impressão e a entrega do cartão.', 'teste-mineires' );
+	return __( 'O UAI Card é um documento afetivo, sem valor legal ou oficial. A emissão custa {preco}, mais o frete.', 'teste-mineires' );
+}
+
+/**
+ * O texto de apresentação em uso, ainda com os marcadores.
+ *
+ * Até a 1.24 o texto padrão era gravado nas configurações com os números e o
+ * preço por extenso, e ficava velho. Quem nunca mexeu nele passa a usar o novo;
+ * quem escreveu o próprio texto continua com ele.
+ */
+function tm_intro_modelo() {
+	$texto = (string) tm_opt( 'tm_intro', '' );
+	$limpo = preg_replace( '/\s+/u', ' ', trim( $texto ) );
+	$velho = '/^O UAI Card é concedido a todos aqueles que moram em Minas Gerais há mais de 5 anos, .{0,1200}'
+		. 'com \d+ questões sobre Minas Gerais.{0,900}Antes das questões, o candidato deve preencher o cadastro abaixo\.$/u';
+
+	return ( '' === $limpo || preg_match( $velho, $limpo ) ) ? tm_default_intro() : $texto;
+}
+
+/** O aviso do rodapé em uso, com o preço antigo escrito à mão trocado pelo marcador. */
+function tm_disclaimer_modelo() {
+	return (string) preg_replace(
+		'/A taxa de R\$\s*[\d.,]*\d cobre a impressão e a entrega do cartão\./u',
+		'A emissão custa {preco}, mais o frete.',
+		(string) tm_opt( 'tm_disclaimer', tm_default_disclaimer() )
+	);
+}
+
+/** Preço do UAI Card na loja, em texto ("R$10,83"), ou vazio se não houver produto. */
+function tm_preco_cartao_texto() {
+	$produto = ( tm_has_woo() && tm_product_id() ) ? wc_get_product( tm_product_id() ) : null;
+
+	if ( ! $produto || '' === (string) $produto->get_price() ) {
+		return '';
+	}
+
+	return html_entity_decode( wp_strip_all_tags( wc_price( wc_get_price_to_display( $produto ) ) ), ENT_QUOTES, 'UTF-8' );
+}
+
+/** Troca os marcadores pelos valores das configurações e da loja. */
+function tm_preencher_texto( $texto ) {
+	$preco = tm_preco_cartao_texto();
+
+	if ( '' === $preco ) {
+		// Sem produto na loja não há preço a anunciar: a frase inteira sai.
+		$texto = preg_replace( '/[^.!?\n]*\{preco\}[^.!?\n]*[.!?]?/u', '', $texto );
+	}
+
+	return strtr( $texto, array(
+		'{perguntas}' => (string) tm_total_questions(),
+		'{segundos}'  => (string) tm_seconds_per_question(),
+		'{acertos}'   => (string) tm_pass_mark(),
+		'{preco}'     => $preco,
+		'{anos}'      => (string) max( 1, (int) tm_opt( 'tm_card_years', 2 ) ),
+	) );
+}
+
+/** Aviso de privacidade do cadastro: a página pede foto e nome dos pais. */
+function tm_aviso_privacidade() {
+	$texto = apply_filters( 'tm_aviso_privacidade', __( 'Usamos seus dados e sua foto só para a prova, a emissão e a entrega do cartão.', 'teste-mineires' ) );
+	$url   = get_privacy_policy_url();
+
+	if ( ! $texto ) {
+		return '';
+	}
+
+	return '<p class="tm-disclaimer tm-privacidade">' . esc_html( $texto )
+		. ( $url ? ' <a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Política de privacidade', 'teste-mineires' ) . '</a>' : '' )
+		. '</p>';
 }
 
 /** Desenha um campo do cadastro. */

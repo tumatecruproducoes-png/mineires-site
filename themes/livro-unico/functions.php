@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 require_once get_template_directory() . '/atualizador-github.php';
 
 // A versão vem do próprio tema: a cada atualização o navegador baixa o CSS/JS novos.
-define( 'LU_VERSION', wp_get_theme( get_template() )->get( 'Version' ) ? wp_get_theme( get_template() )->get( 'Version' ) : '1.3.0' );
+define( 'LU_VERSION', wp_get_theme( get_template() )->get( 'Version' ) ? wp_get_theme( get_template() )->get( 'Version' ) : '1.4.0' );
 define( 'LU_DIR', get_template_directory() );
 define( 'LU_URI', get_template_directory_uri() );
 
@@ -123,15 +123,30 @@ function lu_seo_meta() {
 		$desc   = $book['excerpt'] ? $book['excerpt'] : get_bloginfo( 'description' );
 	}
 
-	$desc = trim( wp_strip_all_tags( (string) $desc ) );
+	// Páginas de formulário e a home não têm texto no editor: usam o que o visitante lê nelas.
+	if ( is_front_page() && $book['excerpt'] ) {
+		$desc = $book['excerpt'];
+	} elseif ( is_page() ) {
+		$formulario = lu_form_da_pagina();
+		if ( $formulario ) {
+			$desc = $formulario['intro'];
+		}
+	}
+
+	/** Outros plugins (o UAI Card, por exemplo) podem dar a descrição das páginas deles. */
+	$desc = trim( wp_strip_all_tags( (string) apply_filters( 'lu_seo_descricao', $desc ) ) );
 	if ( '' === $desc ) {
-		$desc = get_bloginfo( 'description' );
+		// Melhor "Contato — tagline" do que a mesma frase repetida em todas as páginas.
+		$desc = trim( wp_strip_all_tags( $titulo ) . ' — ' . get_bloginfo( 'description' ), ' —' );
 	}
 	$desc = wp_html_excerpt( $desc, 200, '…' );
 
 	$imagem = '';
-	if ( is_singular() && has_post_thumbnail() ) {
+	// No livro vale a capa em JPG do tema: o WhatsApp não mostra prévia de imagem muito pesada.
+	if ( is_singular() && has_post_thumbnail() && get_queried_object_id() !== $book['id'] ) {
+		$GLOBALS['lu_webp_pausa'] = true; // a prévia do WhatsApp/Facebook lê melhor JPG e PNG
 		$imagem = (string) get_the_post_thumbnail_url( null, 'large' );
+		$GLOBALS['lu_webp_pausa'] = false;
 	}
 	if ( ! $imagem ) {
 		$imagem = (string) lu_get_option( 'lu_fallback_cover', LU_URI . '/assets/images/capa-livro.jpg' );
@@ -154,6 +169,34 @@ function lu_seo_meta() {
 	echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
 }
 add_action( 'wp_head', 'lu_seo_meta', 5 );
+
+/** O formulário desta página (vender, lote, corrigir, enviar), se houver. */
+function lu_form_da_pagina() {
+	$modelos = array(
+		'quero-vender'       => 'vender',
+		'comprar-em-lote'    => 'lote',
+		'corrigir-expressao' => 'corrigir',
+		'enviar-expressao'   => 'enviar',
+	);
+	$slug    = (string) get_post_field( 'post_name', get_queried_object_id() );
+
+	return isset( $modelos[ $slug ] ) ? lu_get_form( $modelos[ $slug ] ) : null;
+}
+
+/** "Dicionário Mineirês – Dicionário Mineirês" na página do livro: troca a repetição pelo subtítulo. */
+function lu_titulo_sem_repetir( $partes ) {
+	if ( isset( $partes['title'], $partes['site'] ) && 0 === strcasecmp( trim( $partes['title'] ), trim( $partes['site'] ) ) ) {
+		$sub = lu_get_option( 'lu_book_subtitle', get_bloginfo( 'description' ) );
+		if ( $sub ) {
+			$partes['site'] = $sub;
+		} else {
+			unset( $partes['site'] );
+		}
+	}
+
+	return $partes;
+}
+add_filter( 'document_title_parts', 'lu_titulo_sem_repetir' );
 
 /* -------------------------------------------------------------------------
  * 3. Helpers
@@ -265,7 +308,7 @@ function lu_book_data() {
 	$product = lu_get_book();
 
 	if ( $product ) {
-		$image = $product->get_image( 'woocommerce_single', array( 'class' => 'lu-book__img', 'loading' => 'eager', 'fetchpriority' => 'high' ) );
+		$image = $product->get_image( 'woocommerce_single', array( 'class' => 'lu-book__img', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 1024px) 320px, 420px' ) );
 
 		$data['exists']      = true;
 		$data['id']          = $product->get_id();
@@ -281,6 +324,67 @@ function lu_book_data() {
 	}
 
 	return $data;
+}
+
+/** Texto do botão do livro: sem estoque, não promete compra. */
+function lu_cta_texto() {
+	$book = lu_book_data();
+
+	return $book['in_stock']
+		? lu_get_option( 'lu_cta_label', __( 'Comprar o livro', 'livro-unico' ) )
+		: __( 'Ver o livro', 'livro-unico' );
+}
+
+/**
+ * Dados da empresa para o rodapé (Personalizar → 6. Dados da empresa).
+ *
+ * @return array Linhas, cada uma com os seus pedaços; vazio enquanto nada for preenchido.
+ */
+function lu_dados_empresa() {
+	$doc     = lu_get_option( 'lu_emp_cnpj', '' );
+	$digitos = strlen( preg_replace( '/[^0-9A-Za-z]/', '', $doc ) );
+
+	// 14 caracteres é CNPJ, 11 é CPF; se a pessoa já escreveu o nome do documento, fica como está.
+	if ( 14 === $digitos ) {
+		$doc = 'CNPJ ' . $doc;
+	} elseif ( 11 === $digitos ) {
+		$doc = 'CPF ' . $doc;
+	}
+
+	return array_filter( array(
+		array_filter( array( lu_get_option( 'lu_emp_nome', '' ), $doc ) ),
+		array_filter( array( lu_get_option( 'lu_emp_endereco', '' ) ) ),
+	) );
+}
+
+/** Links do rodapé: termos, privacidade e contato, só os que existirem. */
+function lu_links_rodape() {
+	$links  = array();
+	$termos = absint( lu_get_option( 'lu_emp_termos', 0 ) );
+
+	if ( ! $termos && lu_has_woo() ) {
+		$termos = (int) wc_get_page_id( 'terms' );
+	}
+
+	$privacidade = (int) get_option( 'wp_page_for_privacy_policy' );
+
+	foreach ( array_unique( array( $termos, $privacidade ) ) as $id ) {
+		if ( $id > 0 && 'publish' === get_post_status( $id ) ) {
+			$links[ get_permalink( $id ) ] = get_the_title( $id );
+		}
+	}
+
+	$email = sanitize_email( lu_get_option( 'lu_emp_email', '' ) );
+	$fone  = lu_get_option( 'lu_emp_fone', '' );
+
+	if ( $email ) {
+		$links[ 'mailto:' . $email ] = $email;
+	}
+	if ( $fone ) {
+		$links[ 'tel:' . preg_replace( '/[^\d+]/', '', $fone ) ] = $fone;
+	}
+
+	return $links;
 }
 
 /**
@@ -369,6 +473,7 @@ function lu_social_links() {
 
 require_once LU_DIR . '/inc/customizer.php';
 require_once LU_DIR . '/inc/forms.php';
+require_once LU_DIR . '/inc/imagens.php';
 require_once LU_DIR . '/inc/woocommerce.php';
 require_once LU_DIR . '/inc/setup-pages.php';
 

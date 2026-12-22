@@ -21,6 +21,20 @@
 .tml h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); text-align: center; margin-bottom: 1.6rem; }
 .tml section { margin: 0 auto; }
 
+/* O tema põe margem entre itens de lista e recuo no conteúdo: aqui quem alinha é a grade. */
+.tml .tml-passos ol, .tml .tml-fatos { padding: 0; margin: 0; }
+.tml .tml-passos li + li, .tml .tml-fatos li + li { margin-top: 0; }
+
+/* Um título só: o da própria página de entrada. O do tema repetia a mesma coisa em cima. */
+body.tm-pagina-entrada .lu-page-header, body.tm-pagina-entrada .page-header { display: none; }
+body.tm-pagina-entrada #content { padding-top: 1.6rem; }
+
+/* No computador a página sai da coluna estreita de texto e usa a largura do site. */
+@media (min-width: 900px) {
+	.tml { --tml-larg: min(1080px, 100vw - 4rem); width: var(--tml-larg); margin-left: calc((100% - var(--tml-larg)) / 2); }
+	.tml-hero { padding: 3.2rem 3.4rem; gap: 3rem; }
+}
+
 /* o botão */
 .tml-bt {
 	display: inline-flex;
@@ -76,7 +90,7 @@
 .tml-oferta__item--destaque { border: 2px solid var(--tml-bordo); background: #fffaf2; }
 .tml-oferta__item h3 { font-size: 1.2rem; margin-bottom: .6rem; }
 .tml-oferta__item p { margin: .4rem 0 0; color: var(--tml-suave); font-size: .96rem; }
-.tml-preco { font-family: var(--lu-serif, Georgia, serif); font-size: 2rem !important; font-weight: 700; color: var(--tml-bordo) !important; }
+.tml-preco { font-family: var(--lu-serif, Georgia, serif); font-size: 2rem !important; font-weight: 700; font-variant-numeric: lining-nums; color: var(--tml-bordo) !important; }
 .tml-selo {
 	position: absolute; top: -.8rem; left: 50%; transform: translateX(-50%);
 	padding: .25rem .9rem; border-radius: 999px; background: var(--tml-bordo); color: #fff;
@@ -120,3 +134,10 @@
 	.tml-passos ol { grid-template-columns: 1fr; }
 	.tml-obrigado__par { grid-template-columns: 1fr; max-width: 360px; }
 }
+
+/* perguntas: + no lugar da setinha padrão do navegador */
+.tml-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; }
+.tml-faq summary::-webkit-details-marker { display: none; }
+.tml-faq summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; line-height: 1; }
+.tml-faq details[open] summary::after { content: "\2013"; }
+.tml-faq { margin-bottom: 3rem; }

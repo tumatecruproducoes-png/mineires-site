@@ -138,6 +138,14 @@ e os textos alternativos definidos no Personalizar, sem preço nem botão de com
 
 ## Histórico
 
+### 1.4.0
+- **Imagens leves:** o tema cria uma cópia em WebP de cada PNG e JPG da biblioteca e entrega a cópia no site (a capa caiu de 1,7 MB para cerca de 180 KB). Roda em segundo plano; os originais não mudam. Para desligar: `add_filter( 'lu_webp', '__return_false' );`. O zoom da capa não abre mais o arquivo original e a logo vai no tamanho em que aparece.
+- **Menos peso na home:** o CSS e os scripts do WooCommerce só carregam nas páginas da loja. Para voltar: `add_filter( 'lu_woo_leve', '__return_false' );`.
+- **Livro esgotado:** os botões trocam "Comprar" por "Ver o livro", sem preço no botão do topo.
+- **Rodapé:** novo grupo em **Personalizar → 6. Dados da empresa** (nome, CNPJ ou CPF, endereço, e-mail, telefone e página de termos). O que ficar em branco não aparece.
+- **Google e WhatsApp:** descrição própria na home, nos formulários e nas páginas do UAI Card; título da página do livro sem repetição; prévia com a capa em JPG leve.
+- **Visual:** preços com algarismos alinhados; página do produto alinhada e com a foto visível desde a chegada; carrinho e pagamento em duas colunas no computador e com botões na cor do site; tela de entrar da conta arrumada; busca sem vazar da tela no celular.
+
 ### 1.3.0
 - **Velocidade:** fontes (Inter e Playfair Display) agora ficam dentro do tema, sem Google Fonts; a capa do livro tem carregamento prioritário; `screenshot` do tema de 618 KB para 127 KB; o CSS passa a usar a versão do tema na URL (o navegador baixa o novo a cada atualização).
 - **Conteúdo sempre visível:** a animação de entrada só esconde o texto quando o JavaScript está ligado, e se o script demorar o texto aparece sozinho em 2,5 s.

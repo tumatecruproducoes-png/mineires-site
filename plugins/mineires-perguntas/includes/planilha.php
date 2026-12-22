@@ -7,11 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** A planilha que vem dentro do plugin, de exemplo. */
-function mnp_csv_do_plugin() {
-	return MNP_DIR . 'perguntas-mineires.csv';
-}
-
 /** A planilha enviada pela tela, se ainda estiver no lugar. */
 function mnp_csv_enviado() {
 	$enviada = (string) get_option( 'mnp_csv_enviado', '' );
@@ -19,11 +14,14 @@ function mnp_csv_enviado() {
 	return ( $enviada && file_exists( $enviada ) ) ? $enviada : '';
 }
 
-/** Onde a planilha mora. A enviada tem preferência sobre a do plugin. */
+/**
+ * Onde a planilha mora: só a que você envia pela tela.
+ *
+ * Até a versão 1.1.1 vinha uma planilha pronta dentro do plugin. Ela trazia o
+ * gabarito, e qualquer pessoa conseguia baixá-la pelo endereço da pasta.
+ */
 function mnp_caminho_csv() {
-	$enviada = mnp_csv_enviado();
-
-	return $enviada ? $enviada : mnp_csv_do_plugin();
+	return mnp_csv_enviado();
 }
 
 /**
@@ -167,7 +165,7 @@ function mnp_guardar_envio( $arquivo ) {
 	return $destino;
 }
 
-/** Joga fora a planilha enviada e volta para a do plugin. */
+/** Joga fora a planilha enviada. */
 function mnp_apagar_envio() {
 	$antiga = mnp_csv_enviado();
 
@@ -197,6 +195,10 @@ function mnp_nome_envio() {
  */
 function mnp_ler_csv( $caminho = null ) {
 	$caminho = $caminho ? $caminho : mnp_caminho_csv();
+
+	if ( ! $caminho ) {
+		return new WP_Error( 'sem_csv', __( 'Nenhuma planilha enviada ainda. As perguntas que já estão no teste continuam lá.', 'mineires-perguntas' ) );
+	}
 
 	if ( ! file_exists( $caminho ) ) {
 		return new WP_Error( 'sem_csv', sprintf(

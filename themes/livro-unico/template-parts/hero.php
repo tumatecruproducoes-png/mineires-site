@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 $book     = lu_book_data();
 $eyebrow  = lu_get_option( 'lu_hero_eyebrow', '' );
-$cta      = lu_get_option( 'lu_cta_label', __( 'Comprar o livro', 'livro-unico' ) );
+$cta      = lu_cta_texto();
 $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'lu_book_badge', '' );
 ?>
 
@@ -39,9 +39,9 @@ $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'l
 			<?php endif; ?>
 
 			<div class="lu-hero__cta" id="lu-hero-cta">
-				<a class="lu-btn" href="<?php echo esc_url( $book['url'] ); ?>">
+				<a class="lu-btn<?php echo $book['in_stock'] ? '' : ' lu-btn--ghost'; ?>" href="<?php echo esc_url( $book['url'] ); ?>">
 					<span><?php echo esc_html( $cta ); ?></span>
-					<?php if ( $book['price_html'] ) : ?>
+					<?php if ( $book['price_html'] && $book['in_stock'] ) : ?>
 						<span class="lu-btn__price"><?php echo wp_kses_post( $book['price_html'] ); ?></span>
 					<?php endif; ?>
 				</a>
@@ -57,7 +57,7 @@ $badge    = $book['on_sale'] ? __( 'Oferta', 'livro-unico' ) : lu_get_option( 'l
 				<div class="lu-book__cover">
 					<?php
 					if ( $book['cover'] ) {
-						echo wp_kses_post( $book['cover'] );
+						echo $book['cover']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já montado pelo WooCommerce; o wp_kses_post tirava o srcset
 					} else {
 						echo '<span class="lu-book__placeholder"></span>';
 					}
