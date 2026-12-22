@@ -537,6 +537,7 @@ teste-mineires/
 
 ## Histórico
 
+- **1.22.6** — Se a página da prova ficar guardada em cache por mais de 24 h, o código de segurança vence e o cadastro falhava com "Algo deu errado". Agora a mensagem diz o que fazer: atualizar a página (F5).
 - **1.22.5** — O texto de apresentação padrão da prova acompanha as configurações (perguntas por teste, segundos por pergunta e acertos para passar), em vez de dizer sempre 25 / 20 s / 18. Quem já salvou um texto próprio em "Texto de apresentação" não é afetado.
 - **1.22.4** — "Imprimir selecionados" busca a folha por AJAX e a escreve numa aba nova; se o site atrapalhar, o motivo aparece na tela. A versão do plugin aparece no título da tela.
 - **1.22.3** — "Imprimir selecionados" envia para o admin-post.php e abre a folha em outra aba (não passa mais pela tela da fila).

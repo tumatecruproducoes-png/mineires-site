@@ -72,6 +72,7 @@ function tm_assets() {
 		'groups'  => $grupos,
 		'i18n'    => array(
 			'error'     => __( 'Algo deu errado. Tente novamente em instantes.', 'teste-mineires' ),
+			'expired'   => __( 'Esta página ficou aberta por muito tempo. Atualize a página (tecla F5) e tente de novo.', 'teste-mineires' ),
 			'sending'   => __( 'Enviando…', 'teste-mineires' ),
 			'timeUp'    => __( 'Tempo esgotado!', 'teste-mineires' ),
 			'question'  => __( 'Questão', 'teste-mineires' ),

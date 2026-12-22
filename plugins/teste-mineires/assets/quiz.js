@@ -56,6 +56,12 @@
 			credentials: 'same-origin',
 			body: body
 		} ).then( function ( r ) {
+			// 403 = o código de segurança da página venceu (página guardada em cache por mais de 24 h).
+			// Tentar de novo não resolve: é preciso recarregar a página.
+			if ( r.status === 403 ) {
+				return { success: false, data: { message: TM.i18n.expired } };
+			}
+
 			return r.json();
 		} );
 	}
